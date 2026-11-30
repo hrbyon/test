@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="exam-lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bulk Electrolysis Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root{
+  --ground:#F1F3F2; --surface:#FFFFFF; --surface-2:#E9EDEB;
+  --ink:#14191B; --ink-2:#3E4A4D; --muted:#68767A; --line:#D6DDDA; --line-2:#C3CCC8;
+  --ox:#A85B33; --ox-soft:#F3E4DA;
+  --red-:#15618E; --red-soft:#DDE9F2;
+  --go:#2C7355; --go-soft:#DCEBE3;
+  --stop:#8A5F0C; --stop-soft:#F3E9D3;
+  --elec:#3E4A4D; --ion-k:#6E4C9B; --ion-k-soft:#EBE3F5;
+  --shadow:0 1px 2px rgba(20,25,27,.05),0 8px 24px -12px rgba(20,25,27,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F1315; --surface:#171C1E; --surface-2:#1F2528;
+    --ink:#E7EDEB; --ink-2:#BDC8C6; --muted:#8B999C; --line:#2A3235; --line-2:#3A4448;
+    --ox:#D08551; --ox-soft:#33231A;
+    --red-:#5AA6D4; --red-soft:#152833;
+    --go:#5DBB8D; --go-soft:#152A21;
+    --stop:#D6A33F; --stop-soft:#2B2415;
+    --elec:#AEBBBE; --ion-k:#B99BE0; --ion-k-soft:#241C33;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F1315; --surface:#171C1E; --surface-2:#1F2528;
+  --ink:#E7EDEB; --ink-2:#BDC8C6; --muted:#8B999C; --line:#2A3235; --line-2:#3A4448;
+  --ox:#D08551; --ox-soft:#33231A;
+  --red-:#5AA6D4; --red-soft:#152833;
+  --go:#5DBB8D; --go-soft:#152A21;
+  --stop:#D6A33F; --stop-soft:#2B2415;
+  --elec:#AEBBBE; --ion-k:#B99BE0; --ion-k-soft:#241C33;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 72px}
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 32px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.eyebrow a{color:inherit}
+h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:clamp(28px,4.2vw,42px);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.015em}
+.sub{margin:8px 0 0;color:var(--ink-2);font-size:15px;max-width:62ch}
+.tabs{display:flex;gap:2px;margin:24px 0 22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  font-family:inherit;font-size:14.5px;font-weight:500;padding:11px 16px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tab:hover{color:var(--ink-2)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ox)}
+.tab:focus-visible{outline:2px solid var(--red-);outline-offset:-2px;border-radius:4px 4px 0 0}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card-h h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+.card-h .note{font-size:12.5px;color:var(--muted)}
+.card-b{padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:minmax(270px,1fr) minmax(330px,1.45fr);gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+label.fld,span.fld{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+select,input[type=text],input[type=number]{width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:7px;padding:9px 10px}
+input:read-only{background:var(--surface);color:var(--muted);cursor:not-allowed}
+select:focus-visible,input:focus-visible{outline:2px solid var(--red-);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--ox)}
+input[type=range]:focus-visible{outline:2px solid var(--red-);outline-offset:3px}
+.slider-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:10px}
+.slider-row .val{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.readout{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dotted var(--line)}
+.readout:last-child{border-bottom:0}
+.readout .k{font-size:13px;color:var(--muted)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.rgrid .readout:last-child{border-bottom:1px dotted var(--line)}
+@media(max-width:620px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.readout .v{font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.verdict{padding:12px 14px;border-radius:8px;font-size:13.5px;line-height:1.55}
+.verdict.go{background:var(--go-soft);color:var(--go)}
+.verdict.stop{background:var(--stop-soft);color:var(--stop)}
+.verdict.flat{background:var(--surface-2);color:var(--ink-2)}
+.verdict.mixv{background:var(--ion-k-soft);color:var(--ion-k)}
+.eqline{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.9;color:var(--ink-2);
+  background:var(--surface-2);border-radius:7px;padding:11px 13px}
+.eqline b{color:var(--ox);font-weight:600}
+svg{display:block;max-width:100%}
+.scrollx{overflow-x:auto}
+.solid{appearance:none;background:var(--ox);border:1px solid var(--ox);color:#fff;font-family:inherit;
+  font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:7px;cursor:pointer}
+.solid:hover{filter:brightness(1.08)}
+.solid:disabled{background:var(--line-2);border-color:var(--line-2);color:var(--muted);cursor:not-allowed}
+.ghost{appearance:none;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink-2);
+  font-family:inherit;font-size:12.5px;padding:8px 12px;border-radius:7px;cursor:pointer;text-align:left}
+.ghost:hover{border-color:var(--ox);color:var(--ox)}
+table.ions{border-collapse:collapse;width:100%;font-size:13px}
+table.ions th,table.ions td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ions th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+table.ions td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:right}
+table.ions tr.hi td{color:var(--ox);font-weight:500}
+table.ions tr.lo td{color:var(--red-)}
+.idgrid{display:grid;grid-template-columns:1fr;gap:14px;max-width:340px}
+.scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:14px 18px;border-top:1px solid var(--line)}
+.scorenum{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.scorenum small{font-size:14px;font-weight:400;color:var(--muted)}
+.vcode{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+.vcode b{color:var(--ink);font-weight:600;letter-spacing:.08em}
+/* six questions as three files of two: the grid is filled down each
+   column, so 1 and 2 stand in the first, 3 and 4 in the second, 5 and 6
+   in the third. Narrower, it falls to two files of three and then one  */
+.quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:16px}
+@media(max-width:1180px){.quiz{grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(3,auto)}}
+@media(max-width:760px){.quiz{grid-template-columns:minmax(0,1fr);
+  grid-template-rows:none;grid-auto-flow:row}}
+.q .stem{font-size:14.5px;line-height:1.6;margin:0 0 12px}
+.q .stem code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{appearance:none;text-align:left;font-family:inherit;font-size:13.5px;line-height:1.45;color:var(--ink);
+  background:var(--surface-2);border:1px solid transparent;border-radius:7px;padding:9px 12px;cursor:pointer;display:flex;gap:9px}
+.opt .ltr{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);flex:0 0 auto;padding-top:1px}
+.opt:hover:not(:disabled){border-color:var(--line-2)}
+.opt.right{background:var(--go-soft);color:var(--go);border-color:var(--go);font-weight:500}
+.opt.right .ltr{color:var(--go)}
+.opt.wrong{background:var(--stop-soft);color:var(--stop);border-color:var(--stop)}
+.opt.wrong .ltr{color:var(--stop)}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);border-left:2px solid var(--line-2);padding-left:12px}
+.misc{display:block;margin-top:10px;padding:9px 12px;border-radius:7px;background:var(--stop-soft);color:var(--stop);font-size:12.5px;line-height:1.6}
+.misc a{color:inherit;font-weight:600;white-space:nowrap}
+.why[hidden]{display:none}
+.tally{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin:10px 0 0}
+.locked{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--go-soft);color:var(--go);padding:2px 7px;border-radius:4px;margin-left:8px}
+.pill-row{display:flex;gap:3px;background:var(--surface-2);border-radius:8px;padding:3px}
+.pill{flex:1;appearance:none;border:0;background:none;font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+  font-weight:500;color:var(--muted);padding:7px 2px;border-radius:6px;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.pill:focus-visible{outline:2px solid var(--red-);outline-offset:1px}
+.pill-row.pw .pill{font-size:11.5px}
+/* four choices will not stand in one line of a 316px control rail -
+   "GITT PITT galvanostatic potentiostatic" wants 291 of 278 - so they
+   take two lines of two, which pairs them the way the figure does  */
+.pill-row.pw2{flex-wrap:wrap}
+.pill-row.pw2 .pill{flex:1 1 44%}
+/* nowrap + scroll: a formula broken across lines mid-term is harder to read
+   than one the reader has to nudge sideways.  Explicit <br> still breaks. */
+.eqbig{font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:2.05;color:var(--ink);
+  background:var(--surface-2);border-radius:8px;padding:14px 15px;overflow-x:auto;white-space:nowrap}
+.eqbig small{color:var(--muted);font-size:11.5px;letter-spacing:.04em}
+/* one colour per loss term, used in prose, in the equations and in every picture */
+.act{color:var(--ox);font-weight:600}
+.cnc{color:var(--red-);font-weight:600}
+.ohm{color:var(--stop);font-weight:600}
+.pot{color:var(--go);font-weight:600}
+.mix{color:var(--ion-k);font-weight:600}
+.termtbl{border-collapse:collapse;width:100%;font-size:13px}
+.termtbl td,.termtbl th{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.termtbl th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;text-align:left}
+.termtbl td.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:right}
+.termtbl tr.tot td{border-bottom:0;border-top:2px solid var(--line-2);font-weight:600}
+.sumwrap{overflow-x:auto}
+.sumtbl{border-collapse:collapse;width:100%;font-size:13px}
+.sumtbl td,.sumtbl th{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.sumtbl th{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.sumtbl tr:last-child td{border-bottom:0}
+.sumtbl td.eq{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.sumtbl td.nm{color:var(--ink-2);white-space:nowrap;font-size:12.5px}
+.sumtbl td.sy{color:var(--muted);font-size:12.5px;line-height:1.5;white-space:normal}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.symgrid b{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ink)}
+.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.trio3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.trio3>.card{display:flex;flex-direction:column}
+.trio3>.card>.card-b:last-child{flex:1 1 auto}
+@media(max-width:1000px){.trio3{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.trio3{grid-template-columns:1fr}}
+.two.eq{align-items:stretch}
+.two.wideL{grid-template-columns:minmax(330px,1.5fr) minmax(240px,1fr)}
+.two.eq>.card{display:flex;flex-direction:column}
+.two.eq>.card>.card-b:last-child{flex:1 1 auto}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .ghost{flex:1 1 auto;text-align:center}
+.dfctl{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px 16px;align-items:end}
+.trio3 .dfctl{grid-template-columns:1fr}
+.dfctl-2{grid-template-columns:repeat(2,minmax(150px,1fr))}
+.dfctl-3{grid-template-columns:repeat(3,minmax(150px,1fr))}
+.dfctl-wide{grid-column:1 / -1}
+@media(max-width:820px){.dfctl{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.dfctl{grid-template-columns:1fr}}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.8}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.glegend{display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.glegend.big{font-size:14.5px;line-height:1.5;gap:7px}
+.glegend.big > span > svg{flex:0 0 32px}
+.glegend > span{display:flex;align-items:flex-start;gap:8px}
+.glegend > span > svg{flex:0 0 26px;margin-top:3px}
+/* the loss waterfall: one row per term, number on the left of the bar */
+.wide1{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.pairfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pairfig.eq{align-items:stretch}
+.pairfig.eq>.card{display:flex;flex-direction:column}
+.pairfig.eq>.card>.card-b:last-child{flex:1 1 auto}
+@media(max-width:880px){.pairfig{grid-template-columns:1fr}}
+/* terse notes, two to a row */
+.notes2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+.notes2>p{margin:0}
+@media(max-width:760px){.notes2{grid-template-columns:1fr}}
+</style><style>
+.wrap{max-width:1480px}
+.trio3{grid-template-columns:minmax(230px,0.92fr) minmax(300px,1.34fr) minmax(300px,1.34fr)}
+@media(max-width:1180px){.trio3{grid-template-columns:minmax(230px,1fr) minmax(300px,1.4fr)}}
+@media(max-width:760px){.trio3{grid-template-columns:1fr}}
+/* two cards in one grid column, the lower one taking up the slack so
+   that the column ends level with the figure beside it */
+.colpair{display:flex;flex-direction:column;gap:16px}
+.colpair>.card{display:flex;flex-direction:column}
+.colpair>.card:last-child{flex:1 1 auto}
+.colpair>.card:last-child>.card-b:last-child{flex:1 1 auto}
+/* two concept panels side by side, each a column of its own and both
+   as tall as the taller one                                         */
+.pair2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+  align-items:stretch;margin-bottom:16px}
+.pair2>.card{display:flex;flex-direction:column}
+.pair2>.card>.card-b:last-child{flex:1 1 auto}
+@media(max-width:980px){.pair2{grid-template-columns:minmax(0,1fr)}}
+
+/* a bench whose figure column ends in a wide card: the two columns are
+   made the same height and the last card of the control column grows to
+   meet it, so they finish on the same line instead of one trailing  */
+.bench.level{align-items:stretch}
+.bench.level>.ctl>.card:last-child{display:flex;flex-direction:column;flex:1 1 auto}
+.bench.level>.ctl>.card:last-child>.card-b:last-child{flex:1 1 auto}
+.bench.level>.figs{align-content:stretch}
+
+/* the list of steps down the side of the animation: a table of contents
+   you can also drive the thing from                                   */
+.steps{display:flex;flex-direction:column;gap:3px}
+.steps button{appearance:none;background:none;border:0;border-left:2px solid transparent;
+  text-align:left;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.35;
+  color:var(--muted);padding:5px 8px 5px 9px;border-radius:0 6px 6px 0}
+.steps button:hover{color:var(--ink-2);background:var(--surface-2)}
+.steps button[aria-current="true"]{color:var(--ink);font-weight:600;
+  background:var(--surface-2);border-left-color:var(--ox)}
+/* a link inside a paragraph of prose: visible as a link, quiet enough
+   to read past                                                       */
+.hint a{color:var(--red-);font-weight:600;text-decoration:none;
+  border-bottom:1px solid var(--red-soft)}
+.hint a:hover{border-bottom-color:var(--red-)}
+
+.steps .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);
+  margin-right:7px}
+.steps button[aria-current="true"] .n{color:var(--ox)}
+
+/* a bench row: one narrow column of controls down the left, and the
+   pictures beside it, two across. The widest thing on the screen is
+   always a picture rather than a row of sliders.                     */
+.bench{display:grid;grid-template-columns:minmax(252px,316px) minmax(0,1fr);gap:16px;align-items:start}
+.bench>.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.bench>.figs>.card{display:flex;flex-direction:column}
+.bench>.figs>.card>.card-b:last-child{flex:1 1 auto}
+.bench>.ctl{display:flex;flex-direction:column;gap:16px}
+/* a narrow column: let the name of a reading wrap, never its value */
+.bench>.ctl .readout{gap:10px;padding:8px 0}
+.bench>.ctl .readout .k{font-size:12px;line-height:1.4}
+.bench>.ctl .readout .v{font-size:15px;text-align:right;min-width:0;overflow-wrap:anywhere}
+.bench>.ctl .slider-row .fld{line-height:1.4}
+.bench .wideF{grid-column:1 / -1}
+/* in a paired card the body is about 510 units wide, which is too narrow
+   for two files of prose; the notes run down one column instead     */
+.bench>.figs>.ioPair .notes2{grid-template-columns:minmax(0,1fr)}
+
+/* the two long figures of the first bench read side by side rather than
+   one under the other: every panel in them is drawn 520 units wide, so one
+   column of the pair is close to the size they were designed at, where a
+   full-width card stretched them to twice it. Below 900px a column is too
+   narrow for the labels inside the panels, so the pair gives up and
+   stacks - and below 700px the whole figs grid is one column anyway. */
+.bench>.figs>.ioPair{grid-column:auto}
+@media(max-width:900px){.bench>.figs>.ioPair{grid-column:1 / -1}}
+/* Two pictures stacked in one column beside a third that is taller than
+   both. The column is stretched to the tall card by the grid's own
+   align-items, and the lower card of the pair is the one that takes the
+   slack - so its foot lands level with the foot of the tall card
+   whatever the sliders do to either of them. */
+.bench>.figs>.lcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bench>.figs>.lcol>.card{display:flex;flex-direction:column}
+.bench>.figs>.lcol>.card:last-child{flex:1 1 auto}
+.bench>.figs>.lcol>.card:last-child>.card-b:last-child{flex:1 1 auto}
+@media(max-width:1200px){.bench{grid-template-columns:minmax(236px,282px) minmax(0,1fr)}}
+@media(max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .bench>.figs{grid-template-columns:minmax(0,1fr)}
+  /* in one column there is no column to stack, and the stacking order is
+     the wrong reading order: the Tafel plot is made FROM the K-L
+     intercepts, so it has to come after them. display:contents lets the
+     two stacked cards rejoin the grid and the lower one take last place */
+  .bench>.figs>.lcol{display:contents}
+  .bench>.figs>.lcol>.card:last-child{order:3}
+}
+
+/* the mechanism tab: the line of the Tafel analysis that holds at this eta */
+.eqbig .lit{background:var(--stop-soft);border-radius:5px;padding:1px 5px}
+.eqbig .dim{opacity:.55}
+/* a reading list: four groups, two to a row */
+.reflist{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;
+  font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.reflist li::marker{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted)}
+.reflist a{color:var(--red-);font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;
+  text-decoration:none;border-bottom:1px solid var(--red-soft)}
+.reflist a:hover{border-bottom-color:var(--red-)}
+.refs>div>.fld{margin-bottom:8px}
+/* the live table quotes Greek symbols: no upper-casing */
+#dlTab th{text-transform:none;letter-spacing:.02em;font-size:11px}
+</style>
+
+</head><body>
+  <div class="wrap">
+  <header class="masthead">
+    <div style="flex:1 1 380px">
+      <p class="eyebrow"><a href="index.html">CH40051 Electroanalytical Chemistry</a> &middot; Lecture 17 &middot; Bulk electrolysis and galvanostatic cells</p>
+      <h1>Bulk Electrolysis Bench</h1>
+      <p class="sub">Every other measurement in this course is built so that the solution does not
+      change: a microelectrode, a short step, a fast sweep, a rotating disk fed from an inexhaustible
+      bulk. <b>Bulk electrolysis is the opposite experiment</b> &mdash; it runs until the solution is
+      gone, so the current is a rate of consumption and the charge is the amount that was there. You
+      can run it two ways, and <b>they are not the same experiment</b>. Fix the potential and the
+      current is free to follow the concentration, which makes the decay exponential and the clock a
+      logarithm. Fix the current and nothing follows the concentration at all: the bulk falls in a
+      straight line, the clock becomes f/(1&minus;f), and the potential &mdash; left free &mdash;
+      reports the end by stepping to whatever reacts next. The first tab puts the two side by side
+      and shows what actually stops each of them. <b>The second takes the same ideas into a battery
+      laboratory</b>: the four plots a paper on a Li insertion material always prints &mdash; the
+      voltage&ndash;capacity curve that says what the material is, the pulse protocol that measures
+      a diffusion coefficient, the stack of cycles that says what is dying, and the family of
+      discharges at rising current that says what is slow. They are, between them, the galvanostatic
+      profile read four ways.</p>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true"  aria-controls="p-cmp"  id="t-cmp">Fixed potential vs fixed current</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-prof" id="t-prof">Four measurements a paper prints</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-quiz1" id="t-quiz1">Concept Check</button>
+  </div>
+
+  <!-- ============ 1 · FIXED POTENTIAL AGAINST FIXED CURRENT ============ -->
+  <section class="panel" id="p-cmp" role="tabpanel" aria-labelledby="t-cmp">
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-h"><h2>Two ways to drive the same cell, and they are not the same experiment</h2>
+        <span class="note">one of them you fix the potential, the other the current &mdash; everything else follows</span></div>
+      <div class="card-b stack" style="gap:12px">
+        <div class="eqbig" style="white-space:normal">
+          <span class="act">fixed potential: i = i&deg;e<sup>&minus;pt</sup>, so C falls <b>exponentially</b> &mdash; t = (1/p) ln[1/(1&minus;f)]</span><br>
+          <span class="cnc">fixed current: i/nF moles a second whatever is left, so C falls <b>linearly</b> &mdash; t = (1/p) f/(1&minus;f)</span>
+          <small>the difference is which quantity is free to follow the concentration. Fix the potential and the current tracks C, which is what makes the decay exponential; fix the current and nothing tracks C at all, so the fall is a straight line and the run ends abruptly when transport can no longer keep up</small><br>
+          <span class="pot">p = mA/V</span>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <span class="ohm">Q(&infin;) = nFVC&deg;</span>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <span class="pot">i&deg; = nFAmC&deg;</span>
+          <small>the three numbers both modes share: the rate constant, the charge that is there to collect, and the current the cell can pass at the start</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="bench level">
+      <div class="ctl">
+        <div class="card">
+          <div class="card-h"><h2>The cell</h2></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <span class="fld">electrons, n</span>
+              <div class="pill-row" id="bxN">
+                <button class="pill" type="button" data-s="1" aria-pressed="true">1</button>
+                <button class="pill" type="button" data-s="2" aria-pressed="false">2</button>
+                <button class="pill" type="button" data-s="4" aria-pressed="false">4</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">solution volume V</span><span class="val" id="bxVv"></span></div>
+              <input type="range" id="bxV" min="5" max="200" step="5" value="50">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">electrode area A</span><span class="val" id="bxAv"></span></div>
+              <input type="range" id="bxA" min="1" max="60" step="1" value="10">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">mass transport m = D/&delta;</span><span class="val" id="bxMv"></span></div>
+              <input type="range" id="bxM" min="-3.3" max="-1.4" step="0.02" value="-2">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">starting concentration C&deg;</span><span class="val" id="bxCv"></span></div>
+              <input type="range" id="bxC" min="0.1" max="10" step="0.1" value="1.0">
+            </div>
+            <div class="btnrow">
+              <button class="ghost" id="bxP1" type="button">a beaker, stirred</button>
+              <button class="ghost" id="bxP2" type="button">a thin-layer cell</button>
+              <button class="ghost" id="bxP3" type="button">unstirred</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>How hard you drive it</h2></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">conversion you want, f</span><span class="val" id="cmFv"></span></div>
+              <input type="range" id="cmF" min="0.50" max="0.999" step="0.001" value="0.990">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">fixed current, as a fraction of i&deg;</span><span class="val" id="cmRv"></span></div>
+              <input type="range" id="cmR" min="0.02" max="0.95" step="0.01" value="0.30">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>What actually stops a fixed-potential run</h2>
+            <span class="note">the exponential has no end of its own</span></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">hold, past E&deg;&prime;</span><span class="val" id="cmEv"></span></div>
+              <input type="range" id="cmE" min="30" max="400" step="5" value="250">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">background current, as a fraction of i&deg;</span><span class="val" id="cmBv"></span></div>
+              <input type="range" id="cmB" min="0" max="0.02" step="0.0005" value="0.001">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="figs">
+        <div class="card ioPair">
+          <div class="card-h"><h2>What you hold, and what the cell does with it</h2>
+            <span class="note">a <b>tinted</b> panel is what you set, a <b>plain</b> one is
+              what the cell answers with &middot; the axes never rescale, so the
+              traces move</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="cmIO" viewBox="0 0 520 496" style="width:100%;height:auto" role="img"
+                 aria-label="Four panels stacked on one fixed logarithmic clock. Above: a potential held flat until the run is switched off, and the current it draws, which decays to nothing on its own. Below: a current held flat from start to finish, and the potential it produces, which climbs slowly through a plateau and then steps when transport gives out."></svg>
+            <p class="hint" style="margin:0"><b class="act">Above: you hold E, the cell answers
+              with i.</b> The current is free to follow the concentration, so it decays &mdash; and
+              because it decays, the potential never has to move onto another reaction. Every
+              electron does your chemistry, right to the end. <b class="cnc">Below: you hold i, the
+              cell answers with E.</b> Nothing follows the concentration now, so the potential
+              climbs 59/n mV per decade and then <b>steps</b> when transport can no longer supply
+              the current you demanded. The dashed line marks that same instant in both of the lower
+              panels: the step is in one of them only, because the current you set walks straight
+              past it. That step is a clock you can read, and it is also the moment the charge stops
+              being yours.</p>
+            <p class="hint" style="margin:0"><b class="ohm">Every scale here is nailed down</b> &mdash;
+              0.1 s to 18 days across; 0 to 0.60 V, then 0 to 1.12 and 0 to 1.35 in
+              i/i&deg;, then &minus;0.30 to 1.05 V up &mdash; so when you move a slider it is the <i>trace</i> that moves and not
+              the axis under it. The clock has to be logarithmic for that to be possible: p = mA/V
+              runs from 2.5 &times; 10<sup>&minus;6</sup> s<sup>&minus;1</sup> in a beaker to
+              0.48 s<sup>&minus;1</sup> in a thin-layer cell, five decades, and no fixed linear
+              clock holds both. Widen V and watch the whole experiment slide to the right; raise A
+              or m and it slides back. C&deg; and n set the <i>height</i> of the current, printed
+              beside each heading, and n also sets how steeply the plateau climbs.</p>
+          </div>
+        </div>
+
+        <div class="card ioPair">
+          <div class="card-h"><h2>The same cell, emptied two ways</h2>
+            <span class="note">conversion against a real clock, linear &middot; the same data twice,
+              at two zooms</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="cmFig" viewBox="0 0 520 432" style="width:100%;height:auto" role="img"
+                 aria-label="Two panels sharing a conversion axis. The upper one covers the fixed-potential run, in which the exponential reaches the target and the fixed-current line has barely started. The lower one covers the whole fixed-current run at a much wider time scale, on which the exponential is a near-vertical rise at the origin."></svg>
+            <p class="hint" style="margin:0"><b class="pot">Both panels are the same cell on a
+              linear clock, at two zooms.</b> The upper one is as wide as the fixed-potential run and
+              carries <b>the current you chose</b>: the exponential finishes, and the straight line
+              stops wherever 1 &minus; i/i&deg; puts it. The lower one carries <b>the current that
+              would actually reach your target</b>, i = (1&minus;f)i&deg;, and is as wide as that run
+              needs &mdash; on it the exponential has collapsed into a vertical stroke at t = 0.
+              <b>The factor between the two windows is the answer to the question</b>, and it is the
+              same number the readout calls &ldquo;slower by&rdquo;.</p>
+            <svg id="cmClock" viewBox="0 0 520 308" style="width:100%;height:auto" role="img"
+                 aria-label="The same two runs with the axes swapped: time to reach a conversion, plotted against that conversion, with time on a logarithmic scale. The fixed-potential curve is a logarithm and stays low; the fixed-current curve is a reciprocal and runs off the top."></svg>
+            <p class="hint" style="margin:0"><b class="ohm">And this is the same picture with x and
+              y exchanged.</b> Above, f is read against t: <i>where have I got to by now?</i> Here t
+              is read against f: <i>how long until I get there?</i> They are inverse functions of one
+              another, so the curve that is steep in one is flat in the other &mdash; and the
+              near-vertical wall the fixed-current curve throws up as f &rarr; 1 is the same fact as
+              its line stopping dead in the panels above. Two things changed in the transform:
+              <b>the axes swapped</b>, and <b>the time axis became logarithmic</b> &mdash; it has to,
+              because at f = 0.999 the two times are 6.9/p and 999/p, and no linear axis shows both.
+              The cell sliders still move this plot: they slide it vertically, since every time on it
+              is 1/p multiplied by a number that depends on f alone.</p>
+            <div class="eqbig" id="cmEq" style="white-space:normal"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>What the run returns</h2></div>
+          <div class="card-b stack" style="gap:12px">
+            <div class="readouts">
+              <div class="readout"><span class="k">p = mA/V</span><span class="v" id="cmP">&mdash;</span></div>
+              <div class="readout"><span class="k">1/p, the time constant</span><span class="v" id="cmTau">&mdash;</span></div>
+              <div class="readout"><span class="k">i&deg; at t = 0</span><span class="v" id="cmI0">&mdash;</span></div>
+              <div class="readout"><span class="k">Q(&infin;) = nFVC&deg;</span><span class="v" id="cmQinf">&mdash;</span></div>
+              <div class="readout"><span class="k">to f at fixed potential</span><span class="v" id="cmTcp">&mdash;</span></div>
+              <div class="readout"><span class="k">to f at fixed current</span><span class="v" id="cmTcc">&mdash;</span></div>
+              <div class="readout"><span class="k">fixed current is slower by</span><span class="v" id="cmRatio">&mdash;</span></div>
+              <div class="readout"><span class="k">this current reaches only</span><span class="v" id="cmFtr">&mdash;</span></div>
+              <div class="readout"><span class="k">ceiling from the hold</span><span class="v" id="cmFn">&mdash;</span></div>
+              <div class="readout"><span class="k">ceiling from the background</span><span class="v" id="cmFb">&mdash;</span></div>
+            </div>
+            <div class="verdict flat" id="cmVerd">&mdash;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======= 2 · FOUR MEASUREMENTS A BATTERY PAPER PRINTS ============== -->
+  <section class="panel" id="p-prof" role="tabpanel" aria-labelledby="t-prof" hidden>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-h"><h2>Four plots, and what each one is for</h2>
+        <span class="note">after Ugata <i>et al.</i>, <i>J Solid State Electrochem</i>
+          <b>28</b>, 1387 (2024), Figs 1, 4, 6 and 8</span></div>
+      <div class="card-b stack" style="gap:12px">
+        <div class="eqbig" style="white-space:normal">
+          <span class="act">① E against capacity &rarr; <b>what the material is</b></span>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <span class="cnc">② the protocol &rarr; <b>what you did to it</b></span>
+          <small>the first says which plateau and how much of it; the second says whether you held
+          the current, held the potential, or pulsed and waited &mdash; and only the pulsing kind
+          hands you a diffusion coefficient</small><br>
+          <span class="pot">③ cycle on cycle &rarr; <b>what is dying</b></span>&nbsp;&nbsp;&middot;&nbsp;&nbsp;
+          <span class="ohm">④ curve after curve at rising current &rarr; <b>what is slow</b></span>
+          <small>a curve that gets <i>shorter</i> is losing material; a curve that gets <i>fatter</i>
+          is growing resistance. They have different cures, which is the whole reason a paper prints
+          both</small>
+        </div>
+        <p class="hint" style="margin:0"><b>Every curve on this tab is computed, not traced.</b> The
+          numbers in it are the ones the article quotes in its own text &mdash; 180 mA h
+          g<sup>&minus;1</sup> from LiCoO<sub>2</sub> to a 4.5 V cut-off against 274 in theory, 372
+          for graphite, 175 for Li<sub>4</sub>Ti<sub>5</sub>O<sub>12</sub> at 1.55 V, 3.4 V for
+          LiFePO<sub>4</sub> &mdash; and the shapes are the standard ones: a two-phase electrode is
+          flat because the composition of each phase cannot change, a solid solution slopes because
+          it can. <b>Use these to learn where to look. Use the paper for the data.</b></p>
+      </div>
+    </div>
+
+    <!-- ===================== ① after Fig 1b ============================ -->
+    <!-- ===================== ② after Fig 4 ============================= -->
+    <div class="bench level" style="margin-bottom:16px">
+      <div class="ctl">
+        <div class="card">
+          <div class="card-h"><h2>① Build a cell</h2>
+            <span class="note">a voltage is a difference, never one electrode</span></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <span class="fld">positive electrode</span>
+              <div class="pill-row pw2" id="lmPos">
+                <button class="pill" type="button" data-s="LCO" aria-pressed="true">LiCoO₂</button>
+                <button class="pill" type="button" data-s="LNO" aria-pressed="false">LiNiO₂</button>
+                <button class="pill" type="button" data-s="LMO" aria-pressed="false">LiMn₂O₄</button>
+                <button class="pill" type="button" data-s="LFP" aria-pressed="false">LiFePO₄</button>
+              </div>
+            </div>
+            <div>
+              <span class="fld">negative electrode</span>
+              <div class="pill-row" id="lmNeg">
+                <button class="pill" type="button" data-s="GR" aria-pressed="true">graphite</button>
+                <button class="pill" type="button" data-s="LTO" aria-pressed="false">Li₄Ti₅O₁₂</button>
+                <button class="pill" type="button" data-s="TNO" aria-pressed="false">TiNb₂O₇</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">upper cut-off on the positive</span><span class="val" id="lmCv"></span></div>
+              <input type="range" id="lmC" min="3.90" max="4.80" step="0.05" value="4.50">
+            </div>
+            <div class="btnrow">
+              <button class="ghost" id="lmP1" type="button">today's EV cell</button>
+              <button class="ghost" id="lmP2" type="button">the safe one</button>
+              <button class="ghost" id="lmP3" type="button">the cheap one</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>② Choose the protocol</h2>
+            <span class="note">what you hold, and for how long</span></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <span class="fld">the experiment</span>
+              <div class="pill-row pw2" id="gtMode">
+                <button class="pill" type="button" data-s="gitt" aria-pressed="true">GITT</button>
+                <button class="pill" type="button" data-s="pitt" aria-pressed="false">PITT</button>
+                <button class="pill" type="button" data-s="gal" aria-pressed="false">galvanostatic</button>
+                <button class="pill" type="button" data-s="pot" aria-pressed="false">potentiostatic</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">pulse length τ</span><span class="val" id="gtTv"></span></div>
+              <input type="range" id="gtT" min="60" max="3600" step="60" value="600">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">rest between pulses</span><span class="val" id="gtRv"></span></div>
+              <input type="range" id="gtR" min="300" max="10800" step="300" value="3600">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">pulse current</span><span class="val" id="gtIv"></span></div>
+              <input type="range" id="gtI" min="5" max="100" step="5" value="25">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">particle radius, the diffusion length</span><span class="val" id="gtLv"></span></div>
+              <input type="range" id="gtL" min="-5.0" max="-3.5" step="0.05" value="-4.00">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="figs">
+<div class="card ioPair">
+          <div class="card-h"><h2>Every insertion material on one pair of axes</h2>
+            <span class="note">after Fig 1b &middot; the two you picked are solid, the rest
+              faint &middot; the gold bar is the cell</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="lmFig" viewBox="0 0 520 330" style="width:100%;height:auto" role="img"
+                 aria-label="Potential against specific capacity for seven lithium insertion materials: four positives above three volts and three negatives below two, each curve ending at its own capacity. A vertical bar joins the selected pair and measures the cell voltage."></svg>
+            <p class="fld" style="margin:0 0 -4px">What that pair is worth</p>
+          <div class="readouts">
+            <div class="readout"><span class="k">positive, mid-discharge</span><span class="v" id="lmEp">&mdash;</span></div>
+            <div class="readout"><span class="k">negative, mid-discharge</span><span class="v" id="lmEn">&mdash;</span></div>
+            <div class="readout"><span class="k">cell voltage</span><span class="v" id="lmV">&mdash;</span></div>
+            <div class="readout"><span class="k">positive, to the cut-off</span><span class="v" id="lmQp">&mdash;</span></div>
+            <div class="readout"><span class="k">&nbsp;&nbsp;of its theoretical</span><span class="v" id="lmQf">&mdash;</span></div>
+            <div class="readout"><span class="k">negative</span><span class="v" id="lmQn">&mdash;</span></div>
+            <div class="readout"><span class="k">the two together</span><span class="v" id="lmQc">&mdash;</span></div>
+            <div class="readout"><span class="k">energy of the pair</span><span class="v" id="lmW">&mdash;</span></div>
+          </div>
+          <div class="verdict flat" id="lmVerd">&mdash;</div>
+            <div class="notes2">
+              <p class="hint"><b class="act">Height is the working voltage, length is the
+                capacity, and the vertical gap between two curves is the cell.</b> Read a
+                plateau's height and you have the potential the material works at; read where its
+                curve ends and you have the charge it holds per gram. A cell is the distance
+                between a curve above and a curve below &mdash; which is why LiCoO₂ against
+                graphite is about 3.8 V and LiCoO₂ against Li₄Ti₅O₁₂ is about 2.4 V, with the same
+                positive electrode and no change to it at all.</p>
+              <p class="hint"><b class="cnc">Flat or sloping is the crystallography showing
+                through.</b> LiFePO₄ and Li₄Ti₅O₁₂ are <b>flat</b>: they work by a two-phase
+                reaction, two compositions coexist, neither changes, and only their proportions do,
+                so the potential is pinned. LiCoO₂, LiNiO₂ and TiNb₂O₇ <b>slope</b>, because they
+                are single-phase solid solutions whose composition shifts continuously as Li
+                leaves. The small steps on LiMn₂O₄ and on graphite are ordering transitions partway
+                along &mdash; graphite's are the staging sequence.</p>
+              <p class="hint"><b class="ohm">The capacity you quote is a statement about the
+                voltage you were willing to go to.</b> LiCoO₂ would be worth 274 mA h
+                g<sup>&minus;1</sup> if every Li came out. At 4.2 V you get about 140, at 4.5 V
+                about 180. Move the cut-off and watch the curve lengthen. <b>This is why the
+                article insists the cut-off be reported</b>, and why two papers on the same powder
+                can differ by a third.</p>
+              <p class="hint"><b class="pot">Two electrodes in series share their capacity the
+                hard way.</b> Per gram of the pair, 1/Q = 1/Q₊ + 1/Q₋, so the <i>worse</i> of the
+                two dominates. Graphite's 350 beside LiCoO₂'s 180 gives 119 &mdash; and this is
+                the arithmetic that makes a high-capacity negative electrode worth so much less
+                than its own number suggests.</p>
+            </div>
+          </div>
+        </div>
+<div class="card ioPair">
+          <div class="card-h"><h2>What you hold, and what the cell does with it</h2>
+            <span class="note">after Fig 4 &middot; a <b>tinted</b> panel is what you set, a
+              <b>plain</b> one is what the cell answers with</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="gtFig" viewBox="0 0 520 318" style="width:100%;height:auto" role="img"
+                 aria-label="Two stacked panels against a shared time axis. Above, the quantity the experimenter controls, drawn as a tinted panel. Below, the cell's response in the other quantity. The pair redraws for each of the four protocols."></svg>
+            <p class="fld" style="margin:0 0 -4px">What GITT returns</p>
+          <div class="readouts">
+            <div class="readout"><span class="k">ΔE<sub>s</sub>, the step the rest leaves</span><span class="v" id="gtEs">&mdash;</span></div>
+            <div class="readout"><span class="k">ΔE<sub>τ</sub>, the transient in the pulse</span><span class="v" id="gtEt">&mdash;</span></div>
+            <div class="readout"><span class="k">iR<sub>u</sub>, gone the instant i stops</span><span class="v" id="gtIR">&mdash;</span></div>
+            <div class="readout"><span class="k">ΔE<sub>s</sub>/ΔE<sub>τ</sub></span><span class="v" id="gtRat">&mdash;</span></div>
+            <div class="readout"><span class="k">apparent D<sub>Li</sub></span><span class="v" id="gtD">&mdash;</span></div>
+            <div class="readout"><span class="k">√(Dτ), how far Li got</span><span class="v" id="gtPen">&mdash;</span></div>
+            <div class="readout"><span class="k">Δx per pulse</span><span class="v" id="gtDx">&mdash;</span></div>
+            <div class="readout"><span class="k">pulses to empty the electrode</span><span class="v" id="gtN">&mdash;</span></div>
+          </div>
+          <div class="verdict flat" id="gtVerd">&mdash;</div>
+            <div class="notes2">
+              <p class="hint"><b class="act">GITT is the galvanostatic test with the clock taken
+                off it.</b> Pulse for τ, then rest until the cell stops moving. The potential at
+                the end of each rest is the <b>quasi-equilibrium</b> value &mdash; the one a
+                vanishingly slow run would have given &mdash; and the staircase of those points is
+                the thermodynamic curve of ①, measured directly. <b>Everything between two rests
+                is overpotential</b>, and it is drawn to scale here.</p>
+              <p class="hint"><b class="cnc">The instant jump and the slow bend are different
+                things.</b> At the start of a pulse E drops vertically by <b>iR<sub>u</sub></b>,
+                which is ohmic and has no time dependence at all. After it, E bends as
+                <b>√t</b>: that is solid-state diffusion, Li piling up at the particle surface
+                because it cannot get into the middle fast enough. Interrupt the current and the
+                first part comes back in microseconds and the second takes the whole rest.</p>
+              <p class="hint"><b class="ohm">Two heights give you D.</b> Weppner and Huggins:
+                D = (4/πτ)(n<sub>m</sub>V<sub>m</sub>/A)²(ΔE<sub>s</sub>/ΔE<sub>τ</sub>)², with
+                n<sub>m</sub>V<sub>m</sub>/A the diffusion length &mdash; the particle radius, for
+                a powder. <b>The ratio is the measurement; everything else is geometry.</b>
+                This electrode has been given D = 2 &times; 10<sup>&minus;12</sup>
+                cm<sup>2</sup> s<sup>&minus;1</sup>, and the readout measures it back &mdash;
+                note that <b>the current does not change the answer</b>, because it moves both
+                heights by the same factor. The
+                formula is only honest while √(Dτ) stays well inside the particle, which the
+                readout checks for you.</p>
+              <p class="hint"><b class="pot">PITT is the same idea with the roles swapped.</b>
+                Step the potential by ΔE and watch the current fall; the area under each decay is
+                the charge that composition change needed, and the shape of the decay says
+                single-phase or two-phase. <b>The plain galvanostatic and potentiostatic runs at
+                the other two settings are the ones that give capacity and coulombic efficiency
+                &mdash; they just cannot separate the overpotentials.</b></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ③ after Fig 6 ============================= -->
+    <!-- ===================== ④ after Fig 8 ============================= -->
+    <div class="bench level">
+      <div class="ctl">
+        <div class="card">
+          <div class="card-h"><h2>③ What the cell is made of</h2>
+            <span class="note">the same LiCoO₂ powder in all four</span></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <span class="fld">electrolyte</span>
+              <div class="pill-row" id="cyElec">
+                <button class="pill" type="button" data-s="ecdmc" aria-pressed="true">LiPF₆ / EC-DMC</button>
+                <button class="pill" type="button" data-s="mtfp" aria-pressed="false">LiPF₆ / MTFP</button>
+              </div>
+            </div>
+            <div>
+              <span class="fld">binder</span>
+              <div class="pill-row" id="cyBind">
+                <button class="pill" type="button" data-s="pvdf" aria-pressed="true">PVdF</button>
+                <button class="pill" type="button" data-s="sbr" aria-pressed="false">SBR / CMC</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">cycles run</span><span class="val" id="cyNv"></span></div>
+              <input type="range" id="cyN" min="5" max="50" step="1" value="50">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">upper cut-off</span><span class="val" id="cyCv"></span></div>
+              <input type="range" id="cyC" min="4.20" max="4.70" step="0.05" value="4.50">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>④ How fast you ask for it</h2>
+            <span class="note">three concentrated sulfolane electrolytes</span></div>
+          <div class="card-b stack" style="gap:13px">
+            <div>
+              <span class="fld">salt, 1 : 3 in sulfolane</span>
+              <div class="pill-row" id="rtSalt">
+                <button class="pill" type="button" data-s="fsa" aria-pressed="true">LiFSA</button>
+                <button class="pill" type="button" data-s="tfsa" aria-pressed="false">LiTFSA</button>
+                <button class="pill" type="button" data-s="bf4" aria-pressed="false">LiBF₄</button>
+              </div>
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">current density</span><span class="val" id="rtJv"></span></div>
+              <input type="range" id="rtJ" min="1.398" max="3.301" step="0.02" value="1.398">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">loading of LiCoO₂</span><span class="val" id="rtMv"></span></div>
+              <input type="range" id="rtM" min="2" max="15" step="0.5" value="5">
+            </div>
+            <div>
+              <div class="slider-row"><span class="fld" style="margin:0">lower cut-off</span><span class="val" id="rtCv"></span></div>
+              <input type="range" id="rtC" min="2.50" max="3.50" step="0.05" value="3.00">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="figs">
+<div class="card ioPair">
+          <div class="card-h"><h2>The same electrode, cycle after cycle</h2>
+            <span class="note">after Fig 6 &middot; charge above, discharge below, one loop per
+              decade of cycling</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="cyFig" viewBox="0 0 520 330" style="width:100%;height:auto" role="img"
+                 aria-label="Charge and discharge curves of a LiCoO2 electrode for several cycle numbers overlaid. Each later loop is shorter, meaning lost capacity, and fatter, meaning grown polarisation."></svg>
+            <p class="fld" style="margin:0 0 -4px">What the fifty cycles cost</p>
+          <div class="readouts">
+            <div class="readout"><span class="k">first discharge</span><span class="v" id="cyQ1">&mdash;</span></div>
+            <div class="readout"><span class="k">last discharge</span><span class="v" id="cyQn">&mdash;</span></div>
+            <div class="readout"><span class="k">capacity retention</span><span class="v" id="cyRet">&mdash;</span></div>
+            <div class="readout"><span class="k">fade per cycle</span><span class="v" id="cyFade">&mdash;</span></div>
+            <div class="readout"><span class="k">polarisation, cycle 1</span><span class="v" id="cyP1">&mdash;</span></div>
+            <div class="readout"><span class="k">polarisation, last cycle</span><span class="v" id="cyPn">&mdash;</span></div>
+            <div class="readout"><span class="k">coulombic efficiency</span><span class="v" id="cyCE">&mdash;</span></div>
+            <div class="readout"><span class="k">energy lost to the gap</span><span class="v" id="cyWl">&mdash;</span></div>
+          </div>
+          <div class="verdict flat" id="cyVerd">&mdash;</div>
+            <div class="notes2">
+              <p class="hint"><b class="act">A loop that gets shorter and a loop that gets fatter
+                are two different illnesses.</b> <b>Shorter</b> means capacity is gone: lithium has
+                been consumed in something irreversible, or active material has lost contact.
+                <b>Fatter</b> means the resistance has grown: an interfacial film is thickening and
+                charging it costs more voltage each cycle. The same end-of-life number hides both,
+                which is why the curves themselves get printed.</p>
+              <p class="hint"><b class="cnc">Coulombic efficiency is the bookkeeping underneath.</b>
+                CE = (discharge capacity)/(charge capacity). At CE = 100 % every electron that went
+                in came back out and nothing was consumed. At 99 % a hundredth of the charge is
+                being spent somewhere else each cycle &mdash; <b>and after a hundred cycles that is
+                a third of the cell</b>. This is why a CE quoted to two decimal places is not
+                pedantry.</p>
+              <p class="hint"><b class="ohm">The electrolyte is doing most of this.</b> EC/DMC
+                oxidises above about 4.5 V, and what it leaves on the surface is the growing
+                impedance. The fluorinated ester MTFP is harder to oxidise and leaves a passivating
+                layer that stops the process, so the loop stays where it was. <b>Nothing about the
+                LiCoO₂ changed between those two runs</b>, which is the result the figure exists
+                to make.</p>
+              <p class="hint"><b class="pot">And the binder is not just glue.</b> SBR/CMC holds the
+                particles to the current collector harder than PVdF and passivates the surface
+                itself. Use both the better electrolyte and the better binder and fifty cycles cost
+                you almost nothing &mdash; the article's point being that <b>a claim about a
+                material is a claim about the whole cell it was measured in</b>.</p>
+            </div>
+          </div>
+        </div>
+<div class="card ioPair">
+          <div class="card-h"><h2>The same electrode, asked for it faster and faster</h2>
+            <span class="note">after Fig 8 &middot; the ladder is drawn faint, the rate you set is
+              solid</span></div>
+          <div class="card-b stack" style="gap:12px">
+            <svg id="rtFig" viewBox="0 0 520 330" style="width:100%;height:auto" role="img"
+                 aria-label="A family of discharge curves at rising current density. Each is lower and shorter than the last, and each ends where it meets the lower cut-off voltage."></svg>
+            <p class="fld" style="margin:0 0 -4px">What survives the rate</p>
+          <div class="readouts">
+            <div class="readout"><span class="k">C rate</span><span class="v" id="rtCr">&mdash;</span></div>
+            <div class="readout"><span class="k">areal current density</span><span class="v" id="rtJa">&mdash;</span></div>
+            <div class="readout"><span class="k">drop at the first instant</span><span class="v" id="rtIR">&mdash;</span></div>
+            <div class="readout"><span class="k">capacity at this rate</span><span class="v" id="rtQ">&mdash;</span></div>
+            <div class="readout"><span class="k">of the 25 mA g⁻¹ value</span><span class="v" id="rtRet">&mdash;</span></div>
+            <div class="readout"><span class="k">where transport gives out</span><span class="v" id="rtLim">&mdash;</span></div>
+            <div class="readout"><span class="k">mean discharge voltage</span><span class="v" id="rtEav">&mdash;</span></div>
+            <div class="readout"><span class="k">energy delivered</span><span class="v" id="rtW">&mdash;</span></div>
+          </div>
+          <div class="verdict flat" id="rtVerd">&mdash;</div>
+            <div class="notes2">
+              <p class="hint"><b class="act">Nothing is lost at high rate. It is only
+                unreachable.</b> The lithium is still in the particle; the cell simply met the
+                cut-off before it could get it out. Drop back to 25 mA g<sup>&minus;1</sup> and the
+                full capacity returns &mdash; <b>which is exactly what distinguishes this plot from
+                ③</b>, where the capacity is gone for good.</p>
+              <p class="hint"><b class="cnc">Read the curve in three parts.</b> The <b>vertical
+                drop at t = 0</b> is ohmic and interfacial, proportional to current and present
+                from the first instant. The <b>flat middle</b> is the thermodynamic curve of ①
+                shifted down by that amount. The <b>knee at the end</b> is concentration
+                polarisation: transport can no longer keep the surface supplied, the potential
+                runs away, and the cut-off catches it.</p>
+              <p class="hint"><b class="ohm">The ranking of the three salts is not one effect.</b>
+                LiFSA/sulfolane has the highest ionic conductivity, so the lowest bulk resistance
+                and the best rate. LiTFSA and LiBF₄ have <i>comparable</i> conductivities and still
+                differ &mdash; so the gap between them is not in the bulk at all but at the
+                <b>interface</b>: a dissociative salt with a weakly basic anion raises the Li-ion
+                activity at the LiCoO₂ surface and lowers the transfer resistance there.</p>
+              <p class="hint"><b class="pot">Loading moves the whole family.</b> The current that
+                matters at the interface is areal, mA cm<sup>&minus;2</sup>, not per gram. Double
+                the loading at the same mA g<sup>&minus;1</sup> and you have doubled the areal
+                current and thickened the diffusion path through the pores at the same time.
+                <b>Thin electrodes always look good on a rate plot</b>, and buy that with areal
+                capacity nobody prints.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ================= 3 · FROM ELECTRODE TO PACK ================= -->
+
+  <section class="panel" id="p-quiz1" role="tabpanel" aria-labelledby="t-quiz1" hidden>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-h">
+        <h2>Concept check &middot; running a solution to the end</h2>
+        <span class="note">six questions &mdash; answer once per question; the reasoning appears immediately</span>
+        <span class="tally" style="margin-left:auto" id="tally1"></span>
+      </div>
+      <div class="card-b">
+        <div class="idgrid">
+          <div>
+            <label class="fld" for="sId1">Student ID</label>
+            <input type="text" id="sId1" inputmode="numeric" placeholder="e.g. 20261234">
+          </div>
+        </div>
+        <p class="hint" id="idHint1"></p>
+      </div>
+      <div class="scorebar" id="scorebar1" hidden>
+        <div>
+          <div class="scorenum" id="scoreNum1">&mdash;</div>
+          <div class="vcode" style="margin-top:4px" id="whoLine1">&mdash;</div>
+        </div>
+        <div style="flex:1 1 300px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="solid" id="sendBtn1" type="button" hidden>Submit to the course</button>
+            <button class="ghost" id="dlBtn1" type="button">Download my result</button>
+          </div>
+          <p class="hint" id="dlHint1" style="margin-top:8px">Download the file and hand it in as your instructor directs.</p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz" id="quiz1"></div>
+  </section>
+
+  <footer>
+    One well-stirred bulk, one transport-limited electrode: dC/dt = &minus;(mA/V)C exactly, so every
+    curve here is an exponential of p = mA/V and the charge is Faraday's law &middot;
+    m is held constant as the solution empties, the electrode is always on its plateau, and nothing but
+    the reaction and the side reaction you set consumes current &middot;
+    the voltammograms are Nernstian waves of the two concentrations the conversion has produced, with
+    equal transport coefficients for both forms, so the two plateaux always add to i&deg; &middot;
+    the galvanostatic potential is E&deg;&prime; + (RT/nF)ln[f/(1&minus;f)] plus a constant iR<sub>u</sub>,
+    and the step at the transition is drawn to a second plateau 0.8 V away rather than computed &middot;
+    26.8 A h per mole of electrons is F/3600<br>
+    CH40051 Electroanalytical Chemistry &middot; Fall 2026 &mdash; companion to Lecture 17
+  </footer>
+</div>
+<script>
+(function(){
+"use strict";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---------------- tabs ---------------- */
+var tabs=[].slice.call(document.querySelectorAll(".tab"));
+tabs.forEach(function(t){
+  t.addEventListener("click",function(){
+    tabs.forEach(function(o){
+      var on=(o===t);
+      o.setAttribute("aria-selected",on?"true":"false");
+      document.getElementById(o.getAttribute("aria-controls")).hidden=!on;
+    });
+  });
+});
+
+/* ================= SHARED CONSTANTS AND HELPERS =========================
+   Currents in A/cm2, potentials in V, lengths in cm unless a name says
+   otherwise. Everything on the page is derived from these.              */
+var QE = 1.602176634e-19, KB = 1.380649e-23, NA = 6.02214076e23;
+var FARADAY = QE * NA, RGAS = KB * NA, T25 = 298.15;
+var RTF = RGAS * T25 / FARADAY;            /* 0.025693 V                 */
+var DEC = RTF * Math.LN10;                 /* 0.059159 V per decade      */
+var MONO = 'font-family="IBM Plex Mono,monospace"';
+var SEC_YR = 3.15576e7;
+
+function pillGroup(id, cb){
+  var wrap = document.getElementById(id);
+  wrap.addEventListener("click", function(e){
+    var b = e.target.closest("button.pill");
+    if(!b) return;
+    [].slice.call(wrap.querySelectorAll("button.pill")).forEach(function(o){
+      o.setAttribute("aria-pressed", o === b ? "true" : "false");
+    });
+    cb(b.getAttribute("data-s"));
+  });
+}
+function pillSet(id, val){
+  [].slice.call(document.querySelectorAll("#" + id + " button.pill")).forEach(function(o){
+    o.setAttribute("aria-pressed", o.getAttribute("data-s") === val ? "true" : "false");
+  });
+}
+
+/* ---- one requestAnimationFrame loop; a picture only ticks while shown -- */
+var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var ANIM = [], animLast = 0;
+function animLoop(ts){
+  if(ts - animLast > 32){
+    animLast = ts;
+    ANIM.forEach(function(a){ if(!document.getElementById(a.panel).hidden) a.tick(ts); });
+  }
+  window.requestAnimationFrame(animLoop);
+}
+
+/* x as "1.84 × 10<sup>7</sup>", and the same with a tspan for inside an SVG */
+function sciH(x, d){
+  if(x === 0) return "0";
+  var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if(Math.abs(+m.toFixed(d - 1)) >= 10){ m /= 10; e++; }
+  return m.toFixed(d - 1) + " × 10<sup>" + e + "</sup>";
+}
+function sciSvg(x, d){
+  if(x === 0) return "0";
+  var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if(Math.abs(+m.toFixed(d - 1)) >= 10){ m /= 10; e++; }
+  return m.toFixed(d - 1) + ' × 10<tspan baseline-shift="super" font-size="8">' + e + '</tspan>';
+}
+/* a current density, in whatever unit keeps it readable */
+function fmtJ(j){
+  var a = Math.abs(j);
+  if(a === 0) return "0";
+  if(a >= 1) return j.toFixed(2) + " A/cm²";
+  if(a >= 1e-3) return (j * 1e3).toFixed(2) + " mA/cm²";
+  if(a >= 1e-6) return (j * 1e6).toFixed(2) + " µA/cm²";
+  if(a >= 1e-9) return (j * 1e9).toFixed(2) + " nA/cm²";
+  return sciH(j, 2) + " A/cm²";
+}
+/* the same, for a current rather than a current density */
+function fmtA(i){
+  var a = Math.abs(i);
+  if(a === 0) return "0";
+  if(a >= 1) return i.toFixed(3) + " A";
+  if(a >= 1e-3) return (i * 1e3).toPrecision(3) + " mA";
+  if(a >= 1e-6) return (i * 1e6).toPrecision(3) + " µA";
+  if(a >= 1e-9) return (i * 1e9).toPrecision(3) + " nA";
+  return sciH(i, 2) + " A";
+}
+/* the same two, for an SVG <text>, where <sup> is not markup but a
+   mistake: everything from it to the end of the string disappears */
+function fmtJSvg(j){ var t = fmtJ(j); return t.indexOf("<sup>") < 0 ? t : sciSvg(j, 2) + " A/cm²"; }
+/* the charge runs over four decades as the cell sliders move, so give it
+   three figures and a unit: two decimals round 48 mC down to "0.05 C",
+   and a small cell at a low current all the way to "0.00 C"           */
+function fmtC(q){                       /* the same ladder as fmtA */
+  var a = Math.abs(q);
+  if(a === 0) return "0";
+  if(a >= 1) return q.toFixed(2) + " C";
+  if(a >= 1e-3) return (q * 1e3).toPrecision(3) + " mC";
+  return (q * 1e6).toPrecision(3) + " µC";
+}
+function fmtAh(q){                      /* a charge in C, read as a capacity */
+  var h = q / 3.6, a = Math.abs(h);    /* mA h is the unit a cell is quoted in,
+                                          so it keeps a wider window than fmtA */
+  if(a === 0) return "0";
+  if(a >= 0.1) return h.toPrecision(3) + " mA h";
+  if(a >= 1e-4) return (h * 1e3).toPrecision(3) + " µA h";
+  return (h * 1e6).toPrecision(3) + " nA h";
+}
+function fmtASvg(i){ var t = fmtA(i); return t.indexOf("<sup>") < 0 ? t : sciSvg(i, 2) + " A"; }
+function fmtV(v){
+  var a = Math.abs(v);
+  if(a < 1) return (v * 1000).toFixed(a < 0.01 ? 2 : 1) + " mV";
+  return v.toFixed(3) + " V";
+}
+function fmtR(r){
+  if(r >= 1e6) return (r / 1e6).toFixed(2) + " MΩ";
+  if(r >= 1e3) return (r / 1e3).toFixed(2) + " kΩ";
+  if(r >= 1) return r.toFixed(1) + " Ω";
+  return (r * 1000).toFixed(1) + " mΩ";
+}
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+
+/* ---- the small SVG vocabulary every picture on this page is drawn in --- */
+function ln(x1, y1, x2, y2, col, w, dash, op){
+  return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1)
+       + '" y2="' + y2.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (w || 1) + '"'
+       + (dash ? ' stroke-dasharray="' + dash + '"' : "")
+       + (op !== undefined ? ' opacity="' + op + '"' : "") + '/>';
+}
+function tx(x, y, s, col, size, anchor, weight){
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + col + '" ' + MONO
+       + ' font-size="' + (size || 10.5) + '"'
+       + (anchor ? ' text-anchor="' + anchor + '"' : "")
+       + (weight ? ' font-weight="' + weight + '"' : "") + '>' + s + '</text>';
+}
+/* an axis name that sits beside its axis rather than in a caption under
+   the frame: xName at the right end of the x axis, yName up the left */
+function xName(x0, x1, y, lab){ return tx((x0 + x1) / 2, y, lab, "var(--ink-2)", 11.5, "middle", 600); }
+function yName(x, y0, y1, lab){
+  var cy = (y0 + y1) / 2;
+  return tx(x, cy, lab, "var(--ink-2)", 11.5, "middle", 600)
+    .replace("<text", '<text transform="rotate(-90 ' + x.toFixed(1) + ' ' + cy.toFixed(1) + ')"');
+}
+function pth(d, col, w, fill, op){
+  return '<path d="' + d + '" fill="' + (fill || "none") + '" stroke="' + (col || "none")
+       + '" stroke-width="' + (w || 2) + '"'
+       + (op !== undefined ? ' opacity="' + op + '"' : "") + ' stroke-linejoin="round"/>';
+}
+function rc(x, y, w, h, col, op, rx){
+  if(w <= 0 || h <= 0) return "";
+  return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1)
+       + '" height="' + h.toFixed(1) + '" fill="' + col + '"'
+       + (rx ? ' rx="' + rx + '"' : "")
+       + (op !== undefined ? ' opacity="' + op + '"' : "") + '/>';
+}
+function cir(x, y, r, col, op){
+  return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2)
+       + '" fill="' + col + '"' + (op !== undefined ? ' opacity="' + op + '"' : "") + '/>';
+}
+/* a two-headed measure, used for every "this much" on the page */
+function arrowV(x, y1, y2, col, lab, side){
+  var s = ln(x, y1, x, y2, col, 1.6);
+  var d = y2 > y1 ? 1 : -1;
+  s += '<polygon points="' + x + ',' + y2 + ' ' + (x - 3) + ',' + (y2 - 4 * d) + ' ' + (x + 3) + ',' + (y2 - 4 * d) + '" fill="' + col + '"/>';
+  s += '<polygon points="' + x + ',' + y1 + ' ' + (x - 3) + ',' + (y1 + 4 * d) + ' ' + (x + 3) + ',' + (y1 + 4 * d) + '" fill="' + col + '"/>';
+  if(lab) s += tx(x + (side === "l" ? -6 : 6), (y1 + y2) / 2 + 3.5, lab, col, 10, side === "l" ? "end" : "start", 600);
+  return s;
+}
+
+
+/* the shared fmtA stops at nanoamps; a microcoulomb integral does not */
+function fmtI(i){
+  var a = Math.abs(i);
+  if(a === 0) return "0";
+  if(a >= 1) return i.toPrecision(3) + " A";
+  if(a >= 1e-3) return (i * 1e3).toPrecision(3) + " mA";
+  if(a >= 1e-6) return (i * 1e6).toPrecision(3) + " µA";
+  if(a >= 1e-9) return (i * 1e9).toPrecision(3) + " nA";
+  if(a >= 1e-12) return (i * 1e12).toPrecision(3) + " pA";
+  if(a >= 1e-15) return (i * 1e15).toPrecision(3) + " fA";
+  return sciH(i, 2) + " A";
+}
+function fmtT(t){
+  if(!isFinite(t)) return "—";
+  /* this bench runs from seconds to days - a fixed current asking for
+     99.9 % takes 999/p - so the ladder has to go that far        */
+  if(t >= 1.728e5) return (t / 86400).toPrecision(3) + " days";
+  if(t >= 5400) return (t / 3600).toPrecision(3) + " h";
+  if(t >= 60) return (t / 60).toPrecision(3) + " min";
+  if(t >= 1) return t.toPrecision(3) + " s";
+  if(t >= 1e-3) return (t * 1e3).toPrecision(3) + " ms";
+  if(t >= 1e-6) return (t * 1e6).toPrecision(3) + " µs";
+  return sciH(t, 2) + " s";
+}
+function fmtF(c){
+  if(c >= 1e-6) return (c * 1e6).toPrecision(3) + " µF";
+  if(c >= 1e-9) return (c * 1e9).toPrecision(3) + " nF";
+  return (c * 1e12).toPrecision(3) + " pF";
+}
+function fmtLen15(cm){
+  var um = cm * 1e4;
+  if(um >= 1e4) return (um / 1e4).toPrecision(3) + " cm";
+  if(um >= 1000) return (um / 1000).toPrecision(3) + " mm";
+  if(um >= 1) return um.toPrecision(3) + " µm";
+  return (um * 1000).toPrecision(3) + " nm";
+}
+function tickNum(v){
+  var a = Math.abs(v);
+  if(a < 1e-9) return "0";
+  return (+v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3)) + "";
+}
+function nice(v){
+  var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+}
+function iUnit(maxA){
+  var a = Math.abs(maxA);
+  return a >= 1e-3 ? {k:1e-3, u:"mA"} : a >= 1e-6 ? {k:1e-6, u:"µA"}
+       : a >= 1e-9 ? {k:1e-9, u:"nA"} : {k:1e-12, u:"pA"};
+}
+function supr(e){
+  var m = {"-":"⁻", "0":"⁰", "1":"¹", "2":"²", "3":"³", "4":"⁴",
+           "5":"⁵", "6":"⁶", "7":"⁷", "8":"⁸", "9":"⁹"};
+  return String(Math.round(e)).split("").map(function(c){ return m[c] || c; }).join("");
+}
+
+/* ---- a frame, and a decade frame for the log-log pictures -------------- */
+function fr(X0, X1, Y0, Y1, xlo, xhi, ylo, yhi){
+  return {X0:X0, X1:X1, Y0:Y0, Y1:Y1, xlo:xlo, xhi:xhi, ylo:ylo, yhi:yhi,
+    px:function(v){ return X0 + (v - xlo) / (xhi - xlo) * (X1 - X0); },
+    py:function(v){ return Y1 - (v - ylo) / (yhi - ylo) * (Y1 - Y0); }};
+}
+function axLin(f, xlab, ylab, fx, fy){
+  var s = rc(f.X0, f.Y0, f.X1 - f.X0, f.Y1 - f.Y0, "var(--surface-2)", 0.5, 4), g;
+  var xs = nice((f.xhi - f.xlo) / 5), ys = nice((f.yhi - f.ylo) / 5);
+  for(g = Math.ceil(f.xlo / xs) * xs; g <= f.xhi + 1e-12; g += xs){
+    s += ln(f.px(g), f.Y0, f.px(g), f.Y1, "var(--line)", 1, "2 3", 0.75);
+    /* the first one would sit in the corner the y labels already use */
+    if(f.px(g) > f.X0 + 10)
+      s += tx(f.px(g), f.Y1 + 14, fx ? fx(g) : tickNum(g), "var(--muted)", 9.5, "middle");
+  }
+  for(g = Math.ceil(f.ylo / ys) * ys; g <= f.yhi + 1e-12; g += ys){
+    s += ln(f.X0, f.py(g), f.X1, f.py(g), "var(--line)", 1, "2 3", 0.75);
+    s += tx(f.X0 - 6, f.py(g) + 3.4, fy ? fy(g) : tickNum(g), "var(--muted)", 9.5, "end");
+  }
+  s += xName(f.X0, f.X1, f.Y1 + 30, xlab);
+  s += yName(f.X0 - 48, f.Y0, f.Y1, ylab);
+  return s;
+}
+/* both axes in decades: the only honest way to show a current that runs
+   from microamps to picoamps over six orders of magnitude of time      */
+/* a decade label is about 15 units wide and 13 tall; when there are more
+   decades than that leaves room for, label every second or fifth     */
+function thin(decades, room, each){
+  var want = Math.ceil(decades * each / room);
+  return want <= 1 ? 1 : want <= 2 ? 2 : want <= 5 ? 5 : 10;
+}
+/* p runs over five decades as the sliders move - from 2.5 × 10⁻⁶ s⁻¹ in a
+   beaker to 0.48 s⁻¹ in a thin-layer cell - so the only time axis that
+   can hold every cell at once is a logarithmic one, fixed. The curve
+   then slides along it as p changes instead of standing still.      */
+var CLOCK = [[-1, "0.1 s"], [0, "1 s"], [1, "10 s"], [1.778, "1 min"],
+             [2.778, "10 min"], [3.556, "1 h"], [4.937, "1 day"], [5.937, "10 days"]];
+function lg(t){ return Math.log(t) / Math.LN10; }      /* a time, as an x */
+
+function axLog(f, xlab, ylab){
+  var s = rc(f.X0, f.Y0, f.X1 - f.X0, f.Y1 - f.Y0, "var(--surface-2)", 0.5, 4), g;
+  var sx = thin(f.xhi - f.xlo, f.X1 - f.X0, 30), sy = thin(f.yhi - f.ylo, f.Y1 - f.Y0, 15);
+  for(g = Math.ceil(f.xlo); g <= f.xhi + 1e-9; g++){
+    s += ln(f.px(g), f.Y0, f.px(g), f.Y1, "var(--line)", 1, "2 3", 0.75);
+    /* the leftmost one shares its corner with the lowest y label */
+    if(g % sx === 0 && f.px(g) > f.X0 + 12)
+      s += tx(f.px(g), f.Y1 + 14, "10" + supr(g), "var(--muted)", 9.5, "middle");
+  }
+  for(g = Math.ceil(f.ylo); g <= f.yhi + 1e-9; g++){
+    s += ln(f.X0, f.py(g), f.X1, f.py(g), "var(--line)", 1, "2 3", 0.75);
+    if(g % sy === 0) s += tx(f.X0 - 6, f.py(g) + 3.4, "10" + supr(g), "var(--muted)", 9.5, "end");
+  }
+  s += xName(f.X0, f.X1, f.Y1 + 30, xlab);
+  s += yName(f.X0 - 48, f.Y0, f.Y1, ylab);
+  return s;
+}
+function curve(f, fn, lo, hi, npt){
+  var d = "", pen = false, N = npt || 200;
+  for(var i = 0; i <= N; i++){
+    var x = lo + (hi - lo) * i / N, y = fn(x);
+    if(!isFinite(y) || y < f.ylo || y > f.yhi || x < f.xlo || x > f.xhi){ pen = false; continue; }
+    d += (pen ? "L" : "M") + f.px(x).toFixed(1) + " " + f.py(y).toFixed(1) + " ";
+    pen = true;
+  }
+  return d;
+}
+var PEND = {};
+function later(key, fn){
+  if(PEND[key]) return;
+  PEND[key] = true;
+  window.requestAnimationFrame(function(){ PEND[key] = false; fn(); });
+}
+
+/* the three one-liners this page shares with the other benches */
+function el(id){ return document.getElementById(id); }
+function sp(t){ return '<tspan baseline-shift="super" font-size="8">' + t + '</tspan>'; }
+function sb(t){ return '<tspan baseline-shift="sub" font-size="8">' + t + '</tspan>'; }
+
+/* ================== THE CELL BOTH MODES SHARE =======================
+   p = mA/V is the rate constant, i0 = nFAmC0 the current the cell can
+   pass at the start, Q(inf) = nFVC0 the charge there is to collect.
+   Everything on both tabs is built from these three.              */
+var BX = {n:1, V:50, A:10, lm:-2, C:1.0};        /* mL, cm2, log10 m, mM */
+function bxM(){ return Math.pow(10, BX.lm); }    /* cm/s                 */
+function bxP(){ return bxM() * BX.A / BX.V; }    /* 1/s, V in mL = cm3   */
+function bxI0(){ return BX.n * FARADAY * BX.A * bxM() * BX.C * 1e-6; }   /* A */
+function bxQinf(){ return BX.n * FARADAY * BX.V * BX.C * 1e-6; }         /* C */
+
+/* the two clocks, in units of 1/p, for a fraction f converted */
+function tCP(f){ return Math.log(1 / (1 - f)); }      /* fixed potential */
+function tCC(f){ return f / (1 - f); }                /* fixed current   */
+/* and what a given fixed current reaches before transport gives out */
+function fTr(r){ return 1 - r; }
+function tTr(r){ return 1 / r - 1; }
+
+/* the Nernstian ceiling of a hold eta volts past E0', and the one the
+   background current imposes                                       */
+function fNernst(eta, n){ return 1 / (1 + Math.exp(-n * eta / RTF)); }
+function fBack(b){ return 1 - b; }
+
+function bxSync(){ later("cm", cmDraw); }
+
+
+/* ============ 1 - FIXED POTENTIAL AGAINST FIXED CURRENT ============= */
+var CM = {f:0.990, r:0.30, eta:0.250, bg:0.001};
+
+/* a linear time axis in whatever unit keeps the numbers readable */
+/* a tick label short enough that it cannot reach the rotated axis name */
+function tTick(t){
+  if(t >= 3.156e7) return (t / 3.156e7).toPrecision(2) + " y";
+  if(t >= 86400) return (t / 86400).toPrecision(2) + " d";
+  if(t >= 3600) return (t / 3600).toPrecision(2) + " h";
+  if(t >= 60) return (t / 60).toPrecision(2) + " m";
+  if(t >= 1) return t.toPrecision(2) + " s";
+  return (t * 1000).toPrecision(2) + " ms";
+}
+function tUnit(tmax){
+  if(tmax >= 1.728e5) return {d:86400, u:"days"};
+  if(tmax >= 5400) return {d:3600, u:"h"};
+  if(tmax >= 90) return {d:60, u:"min"};
+  return {d:1, u:"s"};
+}
+/* the ceiling a fixed-potential run cannot pass: whichever bites first */
+function cmCap(){ return Math.min(fNernst(CM.eta, BX.n), fBack(CM.bg)); }
+
+/* one panel of the conversion figure, over a window of T seconds.
+   NOTHING is written inside the frame. The exponential is above the
+   straight line everywhere (its slope at t = 0 is p, the line's is rp
+   with r < 1), and as the sliders move the pair between them sweeps
+   every corner of the panel, so there is no square of it that is
+   reliably empty. Every word therefore goes in the row above the
+   frame, and the ceiling is named once in the key between panels. */
+function cmPanel(Y0, Y1, T, r, title){
+  var p = bxP(), cap = cmCap(), s = "";
+  var U = tUnit(T);
+  var f = fr(70, 500, Y0, Y1, 0, T / U.d, 0, 1.08);
+  s += axLin(f, "time / " + U.u, "fraction converted, f",
+             function(v){ return v.toPrecision(2); }, function(v){ return v.toFixed(1); });
+  /* fixed potential: the exponential, stopped by whichever ceiling bites */
+  s += pth(curve(f, function(x){
+      return Math.min(1 - Math.exp(-p * x * U.d), cap);
+    }, 0, T / U.d, 320), "var(--ox)", 2.6);
+  /* fixed current: a straight line, which simply stops at the transition */
+  var ttr = tTr(r) / p;                                   /* seconds      */
+  s += pth(curve(f, function(x){
+      return x * U.d > ttr ? NaN : r * p * x * U.d;
+    }, 0, Math.min(ttr / U.d, T / U.d), 200), "var(--red-)", 2.6);
+  /* where the fixed-current run ends: a dot on the curve, and the number
+     for it on the title row, where no curve can reach           */
+  var note = ttr <= T ? "stops at f = " + fTr(r).toFixed(2) : "still climbing →";
+  if(ttr <= T) s += cir(f.px(ttr / U.d), f.py(fTr(r)), 4.6, "var(--red-)");
+  s += tx(f.X1, f.Y0 - 10, note, "var(--red-)", 10, "end", 700);
+  /* the target, and the ceiling if it is in the way */
+  s += ln(f.X0, f.py(CM.f), f.X1, f.py(CM.f), "var(--ink-2)", 1, "2 4", 0.55);
+  if(cap < 0.999) s += ln(f.X0, f.py(cap), f.X1, f.py(cap), "var(--stop)", 1.4, "6 4");
+  s += tx(f.X0, f.Y0 - 10, title, "var(--ink-2)", 10.5, null, 700);
+  return s;
+}
+
+function cmFig(){
+  var p = bxP(), s = "";
+  var T1 = tCP(CM.f) / p * 1.15;                 /* the fixed-potential run */
+  var T2 = tCC(CM.f) / p * 1.05;        /* the fixed-current run to the target */
+  /* the upper panel draws the current you chose; the lower one draws the
+     current that would actually reach the target, i = (1 - f)i0, since
+     that is the run whose length the window is set by           */
+  var rEnd = Math.max(1 - CM.f, 1e-4);
+  /* each title shares its row with the note at the right end, so it has
+     about 320 units to live in - some 49 characters at 10.5px     */
+  s += cmPanel(34, 156, T1, CM.r, "the fixed-potential window — i is "
+               + (100 * CM.r).toFixed(0) + " % of i°");
+  s += cmPanel(268, 390, T2, rEnd, "wide enough for i = (1−f)i° = "
+               + (100 * rEnd).toFixed(1) + " %, " + (T2 / T1).toFixed(0)
+               + "× wider");
+  /* the legend, once, where neither curve goes */
+  /* the key goes in the gap between the two panels: the exponential rises
+     through every corner of the frame, so there is no safe one inside */
+  s += ln(150, 210, 176, 210, "var(--ox)", 2.6);
+  s += tx(182, 214, "fixed potential", "var(--ox)", 10.5, null, 700);
+  s += ln(300, 210, 326, 210, "var(--red-)", 2.6);
+  s += tx(332, 214, "fixed current", "var(--red-)", 10.5, null, 700);
+  s += tx(70, 214, "key:", "var(--muted)", 10, null, 600);
+  /* the ceiling belongs to both panels, so it is named once, here, and
+     not twice over the curve that runs along it                   */
+  var cap = cmCap();
+  if(cap < 0.999){
+    s += ln(150, 232, 176, 232, "var(--stop)", 1.4, "6 4");
+    s += tx(182, 236, "ceiling — neither run can pass f = " + cap.toFixed(3),
+            "var(--stop)", 10.5, null, 700);
+  }
+  el("cmFig").innerHTML = s;
+}
+
+/* the potential of a solution electrode at a conversion f: the Nernst
+   term alone, which both tabs of this page draw                     */
+function lsEeq(fconv, n){ return (RTF / n) * Math.log(fconv / (1 - fconv)); }
+
+/* ---- what you hold, and what the cell answers with -------------------
+   Four panels on ONE clock that never rescales. p = mA/V runs over five
+   decades as the cell sliders move - 2.5 x 10^-6 s^-1 in a beaker,
+   0.48 s^-1 in a thin-layer cell - so a time axis that is to stay put
+   while the sliders move has to be logarithmic. The y axes are fixed
+   too: 0 to 0.60 V on the hold, 0 to 1.12 and 0 to 1.35 in i/i0 on the
+   two currents, -0.30 to 1.05 V on the response. No frame ever moves.
+   The traces do.                                                   */
+var CLK0 = -1, CLK1 = 6.2;              /* 0.1 s to 18 days, for ever */
+/* one panel of that clock: frame, grid and labels, no data */
+function cmFrame(Y0, Y1, ylo, yhi, ylab, fy, lab, fill){
+  var f = fr(92, 500, Y0, Y1, CLK0, CLK1, ylo, yhi), g, i, x;
+  var s = rc(f.X0, f.Y0, f.X1 - f.X0, f.Y1 - f.Y0,
+             fill || "var(--surface-2)", 0.5, 4);
+  for(g = Math.ceil(f.xlo); g <= f.xhi + 1e-9; g++)
+    s += ln(f.px(g), f.Y0, f.px(g), f.Y1, "var(--line)", 1, "2 3", 0.4);
+  for(i = 0; i < CLOCK.length; i++){
+    x = CLOCK[i][0];
+    if(x < f.xlo - 1e-9 || x > f.xhi + 1e-9) continue;
+    s += ln(f.px(x), f.Y0, f.px(x), f.Y1, "var(--line-2)", 1, "2 3", 0.8);
+    /* the leftmost label would sit on the y numbers, so it starts at
+       the corner instead of straddling it                        */
+    if(lab) s += f.px(x) > f.X0 + 12
+      ? tx(f.px(x), f.Y1 + 14, CLOCK[i][1], "var(--muted)", 9.5, "middle")
+      : tx(f.X0, f.Y1 + 14, CLOCK[i][1], "var(--muted)", 9.5, null);
+  }
+  var ys = nice((yhi - ylo) / 4);
+  for(g = Math.ceil(ylo / ys) * ys; g <= yhi + 1e-12; g += ys){
+    s += ln(f.X0, f.py(g), f.X1, f.py(g), "var(--line)", 1, "2 3", 0.75);
+    s += tx(f.X0 - 6, f.py(g) + 3.4, fy(g), "var(--muted)", 9.5, "end");
+  }
+  s += yName(f.X0 - 46, f.Y0, f.Y1, ylab);
+  /* lab = 1 numbers the clock, lab = 2 also names it. Only the last panel
+     names it: under the first pair that row belongs to the heading of
+     the second, and the two would be written on top of each other. */
+  if(lab === 2) s += xName(f.X0, f.X1, f.Y1 + 30,
+                     "time — one fixed logarithmic clock, all four panels");
+  f.svg = s;
+  return f;
+}
+/* a single-headed arrow pointing down from a panel to its answer, with a
+   word beside it. It lives in the band between the two frames, which is
+   the one place on the figure no trace can ever reach.              */
+function cmArrow(x, y0, y1, col, lab){
+  var s = ln(x, y0, x, y1 - 5, col, 1.5);
+  s += '<polygon points="' + x + ',' + y1 + ' ' + (x - 3.8) + ',' + (y1 - 6.5)
+     + ' ' + (x + 3.8) + ',' + (y1 - 6.5) + '" fill="' + col + '"/>';
+  return s + tx(x + 11, (y0 + y1) / 2 + 3.6, lab, col, 9.5, null, 600);
+}
+
+/* a polyline in data coordinates */
+function pl(f, pts, col, w){
+  var d = "", i;
+  for(i = 0; i < pts.length; i++)
+    d += (i ? "L" : "M") + f.px(pts[i][0]).toFixed(1) + " " + f.py(pts[i][1]).toFixed(1) + " ";
+  return pth(d, col, w === undefined ? 2.6 : w);
+}
+
+function cmIO(){
+  var p = bxP(), i0 = bxI0(), r = CM.r, n = BX.n, s = "";
+  var tcp = tCP(CM.f) / p, ttr = tTr(r) / p;     /* both in seconds      */
+  var lcp = lg(tcp), ltr = lg(ttr);
+  var xcp = clamp(lcp, CLK0, CLK1), xtr = clamp(ltr, CLK0, CLK1);
+  var inCP = lcp < CLK1, inTR = ltr < CLK1, A, B, C, D;
+
+  /* ---------------- you hold E, the cell answers with i --------------
+     the headings start at the frame, not at the margin: the rotated
+     axis names live there                                          */
+  s += tx(92, 16, "① you hold E — the cell gives you i", "var(--ox)", 11, null, 700);
+  s += tx(500, 16, "i° = " + fmtASvg(i0), "var(--ox)", 11, "end", 700);
+  /* 0 to 0.60 V, a good deal more than the hold itself ever reaches:
+     the flat line has to clear the top of the frame by a line's height
+     at every setting of the slider, because its label always rides
+     above it, which is the one band no trace ever enters   */
+  A = cmFrame(32, 100, 0, 0.60, "E you set / V",
+              function(v){ return v.toFixed(1); }, false, "var(--ox-soft)");
+  s += A.svg;
+  s += inCP
+     ? pl(A, [[CLK0, CM.eta], [xcp, CM.eta], [xcp, 0], [CLK1, 0]], "var(--ox)")
+     : pl(A, [[CLK0, CM.eta], [CLK1, CM.eta]], "var(--ox)");
+  s += tx(A.X0 + 8, A.py(CM.eta) - 9, "flat at " + (CM.eta * 1000).toFixed(0)
+          + " mV past E°′", "var(--ox)", 10, null, 700);
+  /* right of the drop nothing is drawn but the floor, so that is where
+     the time goes; when the drop is itself near the right edge the
+     label moves to the top corner, which the hold cannot reach   */
+  if(inCP){
+    /* the floor row is only free when the hold - and the label riding
+       over it - sits well clear of it                            */
+    var ar = A.px(xcp) < A.X1 - 140 && A.py(CM.eta) <= A.Y1 - 28;
+    s += ar
+       ? tx(A.px(xcp) + 7, A.Y1 - 10, "switch off at " + fmtT(tcp), "var(--ink-2)", 10, null, 700)
+       : tx(A.X1 - 6, A.Y0 + 13, "switch off at " + fmtT(tcp), "var(--ink-2)", 10, "end", 700);
+  }else{
+    s += tx(A.X1 - 6, A.Y0 + 13, "still holding past the right edge →",
+            "var(--ink-2)", 10, "end", 700);
+  }
+
+  /* nothing is written inside this panel: the decay sweeps every corner
+     of it as the sliders move, so any label would be sat on          */
+  s += cmArrow(296, 106, 130, "var(--ox)", "the cell answers — i follows C");
+  B = cmFrame(136, 212, 0, 1.12, "i it gives / i°",
+              function(v){ return v.toFixed(1); }, 1);
+  s += B.svg;
+  s += pth(curve(B, function(x){ return Math.exp(-p * Math.pow(10, x)); },
+                 CLK0, xcp, 340), "var(--ox)", 2.6);
+  if(inCP){
+    s += pl(B, [[xcp, 1 - CM.f], [xcp, 0], [CLK1, 0]], "var(--ox)");
+    s += cir(B.px(xcp), B.py(1 - CM.f), 4.2, "var(--ox)");
+  }
+
+  /* ---------------- you hold i, the cell answers with E -------------- */
+  s += tx(92, 254, "② you hold i — the cell gives you E", "var(--red-)", 11, null, 700);
+  s += tx(500, 254, "i = " + fmtASvg(r * i0) + ", " + (100 * r).toFixed(0) + " %",
+          "var(--red-)", 11, "end", 700);
+  /* 0 to 1.35 for the same reason as the panel above: the label rides
+     over the line, and at 95 % of i° there has to be room       */
+  C = cmFrame(270, 338, 0, 1.35, "i you set / i°",
+              function(v){ return v.toFixed(1); }, false, "var(--red-soft)");
+  s += C.svg;
+  s += pl(C, [[CLK0, r], [CLK1, r]], "var(--red-)");
+  /* the dashed line marks the transition, the same instant as the step
+     in the panel below - and the held current walks straight past it */
+  if(inTR) s += ln(C.px(xtr), C.Y0, C.px(xtr), C.Y1, "var(--ink-2)", 1.2, "4 3", 0.6);
+  var fl = !inTR || C.px(xtr) > 240;
+  s += tx(fl ? C.X0 + 8 : C.X1 - 6, C.py(r) - 9, "flat, start to finish",
+          "var(--red-)", 10, fl ? null : "end", 700);
+
+  s += cmArrow(296, 344, 368, "var(--red-)", "the cell answers — E must move");
+  D = cmFrame(374, 450, -0.30, 1.05, "E it gives / V",
+              function(v){ return v.toFixed(1); }, 2);
+  s += D.svg;
+  s += pth(curve(D, function(x){
+      var t = Math.pow(10, x);
+      if(t >= ttr) return NaN;
+      return clamp(lsEeq(clamp(r * p * t, 1e-9, 0.9999), n), -0.26, 1.04);
+    }, CLK0, Math.min(ltr, CLK1), 340), "var(--red-)", 2.6);
+  if(inTR){
+    var e2 = 0.86;
+    s += ln(D.px(xtr), D.Y0, D.px(xtr), D.Y1, "var(--ink-2)", 1.2, "4 3", 0.6);
+    s += pl(D, [[xtr, clamp(lsEeq(0.995, n), -0.26, 1.04)],
+                [Math.min(xtr + 0.10, CLK1), e2], [CLK1, e2 + 0.02]], "var(--red-)");
+    if(D.px(xtr) < D.X1 - 120)
+      s += tx(D.X1 - 6, D.py(e2) + 15, "the next reaction", "var(--red-)", 10, "end", 700);
+  }
+  /* the band from 0.2 to 0.8 V is the one no trace enters - the first
+     plateau stays under 0.14 V and the second sits at 0.86 - so the
+     note goes there, on whichever side of the step has the room   */
+  var nr = !inTR || D.px(xtr) < 344;
+  s += tx(nr ? D.X1 - 6 : D.X0 + 8, D.py(0.30),
+          "plateau: " + (59 / n).toFixed(0) + " mV per decade",
+          "var(--muted)", 9.5, nr ? "end" : null, 600);
+  el("cmIO").innerHTML = s;
+}
+
+function cmClock(){
+  /* the same two runs with x and y exchanged, and in real seconds rather
+     than units of 1/p - so the cell sliders move this plot too. The
+     window keeps a constant span, so the curves hold their shape and
+     it is the labels that travel                                  */
+  var p = bxP(), s = "";
+  var y0 = lg(tCP(0.5) / p) - 0.35, y1 = y0 + 6.6;
+  var f = fr(92, 500, 32, 254, 0.5, 0.999, y0, y1);
+  s += axLin(f, "conversion f   (what was the vertical axis above)", "time to reach it",
+             function(v){ return v.toFixed(2); },
+             function(v){ return tTick(Math.pow(10, v)); });
+  s += pth(curve(f, function(x){ return lg(tCP(x) / p); }, 0.5, 0.999, 260), "var(--ox)", 2.4);
+  s += pth(curve(f, function(x){ return lg(tCC(x) / p); }, 0.5, 0.999, 260), "var(--red-)", 2.4);
+  s += ln(f.px(CM.f), f.Y0, f.px(CM.f), f.Y1, "var(--ink-2)", 1, "3 3", 0.5);
+  var ycp = lg(tCP(CM.f) / p), ycc = lg(tCC(CM.f) / p);
+  s += cir(f.px(CM.f), f.py(ycp), 4.2, "var(--ox)");
+  s += cir(f.px(CM.f), f.py(clamp(ycc, y0, y1)), 4.2, "var(--red-)");
+  s += ln(f.px(CM.f), f.py(ycp), f.px(CM.f), f.py(clamp(ycc, y0, y1)), "var(--stop)", 2.2);
+  /* the number for that bar goes above the frame. Where the two curves
+     are close - around f = 0.7 the ratio is only 2 - the bar is shorter
+     than the digits are tall, so beside it is on top of one curve or
+     the other whichever way it is nudged                           */
+  s += tx(f.X1, f.Y0 - 10, "the gold bar: fixed current is "
+          + (tCC(CM.f) / tCP(CM.f)).toFixed(0) + "× slower here",
+          "var(--stop)", 10.5, "end", 700);
+  s += tx(f.X0 + 10, f.Y0 + 15, "fixed current, (1/p) f/(1−f)", "var(--red-)", 10.5, null, 700);
+  s += tx(f.X0 + 10, f.Y0 + 29, "fixed potential, (1/p) ln[1/(1−f)]", "var(--ox)", 10.5, null, 700);
+  s += tx(f.X1 - 6, f.Y1 - 10, "the vertical axis is logarithmic", "var(--muted)", 9.5, "end", 600);
+  el("cmClock").innerHTML = s;
+}
+
+function cmDraw(){
+  cmIO();
+  cmFig();
+  cmClock();
+  var p = bxP(), i0 = bxI0(), q = bxQinf(), f = CM.f, r = CM.r;
+  var tcp = tCP(f) / p, tcc = tCC(f) / p;
+  var fn = fNernst(CM.eta, BX.n), fb = fBack(CM.bg), cap = Math.min(fn, fb);
+  el("bxVv").textContent = BX.V + " mL";
+  el("bxAv").textContent = BX.A + " cm²";
+  el("bxMv").innerHTML = sciH(bxM(), 2) + " cm s<sup>&minus;1</sup>";
+  el("bxCv").textContent = BX.C.toFixed(1) + " mM";
+  el("cmFv").textContent = (100 * f).toFixed(1) + " %";
+  el("cmRv").textContent = (100 * r).toFixed(0) + " % of i°";
+  el("cmEv").textContent = (CM.eta * 1000).toFixed(0) + " mV";
+  el("cmBv").textContent = (100 * CM.bg).toFixed(2) + " % of i°";
+  el("cmP").innerHTML = sciH(p, 3) + " s<sup>&minus;1</sup>";
+  el("cmTau").textContent = fmtT(1 / p);
+  el("cmI0").textContent = fmtA(i0);
+  el("cmQinf").textContent = fmtC(q);
+  el("cmTcp").textContent = fmtT(tcp);
+  el("cmTcc").textContent = fmtT(tcc);
+  el("cmRatio").textContent = (tcc / tcp).toFixed(0) + "×";
+  el("cmFtr").textContent = (100 * fTr(r)).toFixed(0) + " %";
+  el("cmFn").textContent = (100 * fn).toFixed(fn > 0.999 ? 3 : 1) + " %";
+  el("cmFb").textContent = (100 * fb).toFixed(1) + " %";
+  el("cmEq").innerHTML =
+      '<span class="act">fixed potential: t = (1/p) ln[1/(1−f)] = ' + tCP(f).toFixed(2)
+      + "/p = " + fmtT(tcp) + '</span><br>'
+      + '<span class="cnc">fixed current: t = (1/p) f/(1−f) = ' + tCC(f).toFixed(1)
+      + "/p = " + fmtT(tcc) + ', and it needs i = ' + fmtA((1 - f) * i0)
+      + ' or less to get there</span>'
+      + '<small>the same cell and the same ' + (100 * f).toFixed(1)
+      + ' %, a factor of ' + (tcc / tcp).toFixed(0) + ' apart — which is exactly how much '
+      + 'wider the lower panel is than the upper one</small>';
+  var v = el("cmVerd");
+  if(fTr(r) < f - 1e-9){
+    v.className = "verdict stop";
+    v.innerHTML = "<b>This current cannot get there at all.</b> At " + (100 * r).toFixed(0)
+      + " % of i&deg; the plateau ends at f = 1 &minus; i/i&deg; = " + fTr(r).toFixed(2)
+      + ", short of the " + (100 * f).toFixed(1) + " % you asked for &mdash; you can see the line "
+      + "stop below the dotted one. <b>Lower the current until 1 &minus; i/i&deg; clears your "
+      + "target</b>, here i &le; " + fmtA((1 - f) * i0) + ", and accept the " + fmtT(tcc)
+      + " it then takes.";
+  }else if(cap < f){
+    v.className = "verdict stop";
+    v.innerHTML = "<b>The fixed-potential run stops before your target too, at f = "
+      + cap.toFixed(3) + ".</b> " + (fn < fb
+        ? "The hold is only " + (CM.eta * 1000).toFixed(0) + " mV past E&deg;&prime;, and Nernst will "
+          + "not let the bulk go further than 1/(1+&theta;). <b>Hold further out</b>: "
+          + (RTF * Math.LN10 * 1000 / BX.n * Math.log(f / (1 - f)) / Math.LN10).toFixed(0)
+          + " mV would reach it."
+        : "The background current is " + (100 * CM.bg).toFixed(2) + " % of i&deg;, and the faradaic "
+          + "current meets it there. <b>No hold fixes this</b> &mdash; clean the cell, deaerate it, "
+          + "or run a blank and subtract.") + " The law itself would have gone on for ever.";
+  }else{
+    v.className = "verdict go";
+    v.innerHTML = "<b>Both modes can reach " + (100 * f).toFixed(1) + " %, and one of them takes "
+      + (tcc / tcp).toFixed(0) + " times as long.</b> Fixed potential gets there in " + fmtT(tcp)
+      + " because the current is free to fall with the concentration; fixed current needs "
+      + fmtT(tcc) + ", because to finish at all it has to be set below the limiting current at the "
+      + "<i>end</i> of the run. <b>That is the whole case for potentiostatic coulometry.</b>";
+  }
+}
+
+
+/* ====== 2 - FOUR MEASUREMENTS A BATTERY PAPER PRINTS ==================
+   After Ugata, Motoki, ... Yabuuchi, J Solid State Electrochem 28, 1387
+   (2024), Figs 1, 4, 6 and 8. Nothing here is traced from the paper: the
+   quoted numbers are its own (180 mA h/g from LiCoO2 to 4.5 V against 274
+   in theory, 372 for graphite, 175 at 1.55 V for Li4Ti5O12, 3.4 V for
+   LiFePO4) and the shapes are the textbook ones for a two-phase and for a
+   solid-solution electrode.                                          */
+
+/* ---------------------------------------------------------------- 1 --
+   E against capacity, after Fig 1b. Each material is a list of control
+   points (x, E) with x the fraction of its THEORETICAL capacity that has
+   moved, and the curve between them is straight. That is deliberate: a
+   formula with one plateau per phase has to be spliced at the joins, and
+   the splice puts a step in the curve that the material does not have.
+   Control points cannot lie about a shape they were read off.
+     A positive electrode is drawn being CHARGED, so E rises with x and
+   the upper cut-off decides where its curve stops - which is the whole
+   point of the slider. A negative is drawn being lithiated, so E falls,
+   and it runs to the practical capacity the article quotes.         */
+var LMAT = {
+  LCO: {n:"LiCoO₂", s:"+", th:274, c:"var(--ox)", cut:4.50,
+        p:[[0,3.62],[0.12,3.86],[0.28,3.93],[0.42,4.02],[0.50,4.12],
+           [0.57,4.28],[0.657,4.50],[0.72,4.75],[0.80,4.98]]},
+  LNO: {n:"LiNiO₂", s:"+", th:275, c:"var(--stop)", cut:4.30,
+        p:[[0,3.55],[0.15,3.70],[0.35,3.78],[0.55,3.88],[0.70,3.98],
+           [0.76,4.30],[0.82,4.72],[0.86,4.98]]},
+  LMO: {n:"LiMn₂O₄", s:"+", th:148, c:"var(--go)", cut:4.30,
+        p:[[0,3.85],[0.06,4.02],[0.40,4.06],[0.48,4.10],[0.56,4.14],
+           [0.81,4.18],[0.86,4.45],[0.93,4.98]]},
+  LFP: {n:"LiFePO₄", s:"+", th:170, c:"var(--red-)", cut:3.90,
+        p:[[0,3.30],[0.04,3.41],[0.94,3.44],[0.96,3.72],[1.00,4.40]]},
+  GR:  {n:"graphite", s:"−", th:372, q:350, c:"var(--ink-2)",
+        p:[[0,0.90],[0.03,0.22],[0.25,0.20],[0.32,0.14],[0.60,0.12],
+           [0.70,0.085],[0.94,0.075],[1.00,-0.04]]},
+  LTO: {n:"Li₄Ti₅O₁₂", s:"−", th:175, q:165, c:"var(--ion-k)",
+        p:[[0,1.80],[0.03,1.56],[0.95,1.545],[0.97,1.42],[1.00,1.00]]},
+  TNO: {n:"TiNb₂O₇", s:"−", th:388, q:270, c:"var(--muted)",
+        p:[[0,2.20],[0.08,1.80],[0.30,1.68],[0.55,1.60],[0.75,1.50],
+           [0.90,1.35],[1.00,1.00]]}
+};
+var LM = {pos:"LCO", neg:"GR", cut:4.50};
+
+/* straight between the control points, flat outside them */
+function lmE(m, x){
+  var i, p = m.p;
+  if(x <= p[0][0]) return p[0][1];
+  for(i = 1; i < p.length; i++)
+    if(x <= p[i][0])
+      return p[i - 1][1] + (p[i][1] - p[i - 1][1])
+           * (x - p[i - 1][0]) / (p[i][0] - p[i - 1][0]);
+  return p[p.length - 1][1];
+}
+/* the x at which a positive's curve reaches a given cut-off. E rises
+   with x on a positive, so a bisection is safe                      */
+function lmX(m, cut){
+  var lo = 0, hi = m.p[m.p.length - 1][0], i, mid;
+  if(lmE(m, lo) >= cut) return 0;
+  if(lmE(m, hi) <= cut) return hi;
+  for(i = 0; i < 44; i++){
+    mid = (lo + hi) / 2;
+    if(lmE(m, mid) < cut) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+/* the capacity a material gives: a positive to the cut-off in force, a
+   negative to the practical figure the article quotes                */
+function lmQ(k, cut){
+  var m = LMAT[k];
+  return m.s === "+" ? m.th * lmX(m, cut === undefined ? m.cut : cut) : m.q;
+}
+/* the discharge of a positive, read backwards from where charging
+   stopped: used by 3 and by 4, so all three figures share one curve */
+function lmDis(m, xtop, qdel){ return lmE(m, xtop - qdel / m.th); }
+
+function lmFig(){
+  var s = "", k, m, j, P = LMAT[LM.pos], N = LMAT[LM.neg];
+  var f = fr(74, 500, 32, 234, 0, 380, -0.05, 4.95);
+  s += axLin(f, "specific capacity / mA h g⁻¹", "E vs Li/Li⁺ / V",
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(1); });
+  var sel = [LM.pos, LM.neg], order = [];
+  for(k in LMAT) if(Object.prototype.hasOwnProperty.call(LMAT, k))
+    if(sel.indexOf(k) < 0) order.push(k);
+  order = order.concat(sel);           /* the chosen two drawn last, on top */
+  for(j = 0; j < order.length; j++){
+    k = order[j]; m = LMAT[k];
+    var on = sel.indexOf(k) >= 0;
+    var qm = (k === LM.pos) ? lmQ(k, LM.cut) : lmQ(k);
+    s += pth(curve(f, (function(mm, lim){
+        return function(x){ return x > lim ? NaN : lmE(mm, x / mm.th); };
+      })(m, qm), 0, Math.min(qm, 380), 260), m.c, on ? 2.9 : 1.5, null, on ? 1 : 0.32);
+    if(on) s += cir(f.px(Math.min(qm, 380)), f.py(lmE(m, Math.min(qm, 380) / m.th)),
+                    4.0, m.c);
+  }
+  /* the cell: the bar between the two chosen curves at the middle of
+     each one's own run, where both of them are on their plateau     */
+  var xb = f.px(14);
+  var ep = lmE(P, lmQ(LM.pos, LM.cut) / P.th * 0.5), en = lmE(N, lmQ(LM.neg) / N.th * 0.5);
+  s += ln(xb, f.py(en), xb, f.py(ep), "var(--stop)", 3.4);
+  s += cir(xb, f.py(ep), 3.8, "var(--stop)");
+  s += cir(xb, f.py(en), 3.8, "var(--stop)");
+  s += ln(f.X0, f.py(LM.cut), f.X1, f.py(LM.cut), "var(--stop)", 1.3, "6 4", 0.8);
+  /* both notes above the frame, where no curve can go */
+  s += tx(f.X0, f.Y0 - 10, "cut-off " + LM.cut.toFixed(2) + " V → " + P.n + " gives "
+          + lmQ(LM.pos, LM.cut).toFixed(0) + " mA h g⁻¹", "var(--stop)", 10.5, null, 700);
+  s += tx(f.X1, f.Y0 - 10, "cell " + (ep - en).toFixed(2) + " V",
+          "var(--stop)", 10.5, "end", 700);
+  /* the names go in a key under the axis, not on the curves: four
+     positives end within 90 mA h g⁻¹ of one another and their labels
+     would be written one on top of the next                        */
+  var keys = ["LCO", "LNO", "LMO", "LFP", "GR", "LTO", "TNO"];
+  for(j = 0; j < keys.length; j++){
+    m = LMAT[keys[j]];
+    var col = j % 4, row = (j / 4) | 0;
+    var x0 = 40 + col * 118, y0 = 296 + row * 18;
+    var hot = sel.indexOf(keys[j]) >= 0;
+    s += ln(x0, y0 - 3.5, x0 + 20, y0 - 3.5, m.c, hot ? 2.8 : 1.6, null, hot ? 1 : 0.4);
+    s += tx(x0 + 25, y0, m.n, m.c, hot ? 10.5 : 10, null, hot ? 700 : 500)
+         .replace("<text", '<text opacity="' + (hot ? 1 : 0.55) + '"');
+  }
+  el("lmFig").innerHTML = s;
+}
+
+function lmDraw(){
+  lmFig();
+  var P = LMAT[LM.pos], N = LMAT[LM.neg];
+  var qp = lmQ(LM.pos, LM.cut), qn = lmQ(LM.neg);
+  var ep = lmE(P, qp / P.th * 0.5), en = lmE(N, qn / N.th * 0.5);
+  var v = ep - en, qc = 1 / (1 / Math.max(qp, 1) + 1 / qn);
+  el("lmCv").textContent = LM.cut.toFixed(2) + " V";
+  el("lmEp").textContent = ep.toFixed(2) + " V";
+  el("lmEn").textContent = en.toFixed(2) + " V";
+  el("lmV").textContent = v.toFixed(2) + " V";
+  el("lmQp").textContent = qp.toFixed(0) + " mA h g⁻¹";
+  el("lmQf").textContent = (100 * qp / P.th).toFixed(0) + " % of " + P.th;
+  el("lmQn").textContent = qn.toFixed(0) + " mA h g⁻¹";
+  el("lmQc").textContent = qc.toFixed(0) + " mA h g⁻¹";
+  el("lmW").textContent = (v * qc).toFixed(0) + " W h kg⁻¹";
+  var d = el("lmVerd");
+  if(qp < 20){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>At " + LM.cut.toFixed(2) + " V this electrode has barely started.</b> "
+      + P.n + " does not reach its plateau until about "
+      + lmE(P, 0.2).toFixed(2) + " V, so a cut-off below that returns almost nothing. "
+      + "<b>The cut-off is not a safety margin; it is the experiment.</b>";
+  }else if(v < 2.0){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>" + v.toFixed(2) + " V is a low-voltage cell, and on purpose.</b> " + N.n
+      + " works at " + en.toFixed(2) + " V instead of graphite's 0.12, and every volt of that "
+      + "difference comes straight off the cell &mdash; " + (v * qc).toFixed(0)
+      + " W h kg⁻¹ against the 450 or so you would get with graphite. <b>What it buys is a "
+      + "negative electrode nothing plates on and nothing grows a film on</b>, which is why "
+      + "Li₄Ti₅O₁₂ outlives the cell above it.";
+  }else if(qp / P.th > 0.72){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>" + (100 * qp / P.th).toFixed(0) + " % of the lithium out is a cut-off you "
+      + "cannot hold.</b> At " + LM.cut.toFixed(2) + " V the electrolyte is being oxidised about "
+      + "as hard as the electrode is being charged, and what that oxidation leaves on the "
+      + "surface is the fade in ③. <b>The number is honest for one cycle and not for fifty</b> "
+      + "&mdash; which is exactly why the article prints capacity and cyclability together.";
+  }else{
+    d.className = "verdict go";
+    d.innerHTML = "<b>" + v.toFixed(2) + " V, " + qc.toFixed(0) + " mA h g⁻¹ of the two "
+      + "electrodes together, " + (v * qc).toFixed(0) + " W h kg⁻¹.</b> " + P.n + " gives "
+      + qp.toFixed(0) + " to " + LM.cut.toFixed(2) + " V, " + (100 * qp / P.th).toFixed(0)
+      + " % of what is in the structure; " + N.n + " gives " + qn.toFixed(0)
+      + ". <b>Notice how little the larger of the two matters</b>: in series the reciprocals "
+      + "add, so the smaller capacity sets the pair almost on its own.";
+  }
+}
+
+/* ---------------------------------------------------------------- 2 --
+   The four protocols of Fig 4, drawn as input over output on a shared
+   clock. For GITT the quasi-equilibrium staircase is read off the LiCoO2
+   curve of 1, so the two figures agree with each other.             */
+var GT = {mode:"gitt", tau:600, rest:3600, cur:25, lL:-4.0};
+var GT_NP = 6;                               /* pulses drawn in the window */
+
+/* The electrode is given a diffusion coefficient and the figure then
+   MEASURES it back, the way the experiment does. Everything follows:
+     ΔEs = the slope of the curve of 1 times the composition the pulse
+           moved, so it scales with Iτ;
+     ΔEτ = ΔEs · 2L/√(πDτ), which is Weppner and Huggins turned round,
+           so it scales with I√τ and the RATIO is free of I - which is
+           why D does not depend on how hard you pulsed.
+   The last factor is the honesty: once √(Dτ) is no longer small beside
+   the particle, lithium has reached the middle, the transient runs away
+   from √t, and the D that comes back out is too small.             */
+var GT_D = 2e-12;                   /* what this LiCoO2 actually has  */
+function gtDx(){ return GT.cur * GT.tau / 3600 / 274; }   /* Δx per pulse  */
+function gtIR(){ return 0.004 + GT.cur * 0.0016; }        /* ohmic, volts  */
+function gtL(){ return Math.pow(10, GT.lL); }             /* particle, cm  */
+function gtZ(){ return Math.sqrt(GT_D * GT.tau) / gtL(); }  /* √(Dτ)/L    */
+function gtBad(){ return 2.5 * Math.pow(gtZ(), 4); }      /* finite-size   */
+function gtEs(){
+  var m = LMAT.LCO, u = 0.42;
+  return Math.abs(lmE(m, u + gtDx()) - lmE(m, u));
+}
+function gtEt(){
+  return gtEs() * (2 / Math.sqrt(Math.PI)) / gtZ() * (1 + gtBad());
+}
+function gtDiff(){
+  var L = gtL();
+  return (4 / (Math.PI * GT.tau)) * L * L * Math.pow(gtEs() / gtEt(), 2);
+}
+/* A real cell meets its cut-off long before the potential has moved by
+   a volt, so the drawn excursion is capped. The readouts are not: they
+   go on reporting the absurd number, which is the point being made. */
+var GT_CLIP = 0.45;
+function gtEtD(){ return Math.min(gtEt(), GT_CLIP); }   /* for drawing only */
+
+/* the shape of the pulse: √t while the particle is deep, bending up
+   from it once the far side of the particle has been reached      */
+function gtShape(u){
+  var w = gtBad() / (1 + gtBad());
+  return (1 - w) * Math.sqrt(u) + w * Math.pow(u, 1.7);
+}
+
+function gtFig(){
+  var s = "", i, T = GT_NP * (GT.tau + GT.rest), m = LMAT.LCO;
+  var inLab, ouLab, tint;
+  if(GT.mode === "gitt" || GT.mode === "gal"){ inLab = "i you set / I"; tint = "var(--ox-soft)"; }
+  else { inLab = "E you set / V"; tint = "var(--red-soft)"; }
+  ouLab = (GT.mode === "gitt" || GT.mode === "gal") ? "E it gives / V" : "i it gives / I";
+
+  /* ---- the input panel, tinted ---- */
+  var fi = fr(78, 500, 30, 104, 0, T, -1.35, 1.35);
+  s += rc(fi.X0, fi.Y0, fi.X1 - fi.X0, fi.Y1 - fi.Y0, tint, 0.55, 4);
+  s += ln(fi.X0, fi.py(0), fi.X1, fi.py(0), "var(--line-2)", 1, "2 3", 0.9);
+  s += tx(fi.X0 - 6, fi.py(1) + 3.4, "1", "var(--muted)", 9.5, "end");
+  s += tx(fi.X0 - 6, fi.py(0) + 3.4, "0", "var(--muted)", 9.5, "end");
+  s += yName(fi.X0 - 40, fi.Y0, fi.Y1, inLab);
+
+  /* ---- the output panel, plain ---- */
+  var fo, pts = [], ipts = [], k, t, lo, hi;
+  if(GT.mode === "gitt"){
+    hi = lmE(m, 0.42 + GT_NP * gtDx()) + gtIR() + gtEtD() + 0.02;
+    lo = lmE(m, 0.42) - 0.02;
+  }else if(GT.mode === "gal"){ lo = 3.55; hi = 4.55; }
+  else if(GT.mode === "pitt"){ lo = 0; hi = 1.05; }
+  else { lo = 0; hi = 1.05; }
+  fo = fr(78, 500, 140, 248, 0, T, lo, hi);
+  s += rc(fo.X0, fo.Y0, fo.X1 - fo.X0, fo.Y1 - fo.Y0, "var(--surface-2)", 0.5, 4);
+  var ys = nice((hi - lo) / 4);
+  for(k = Math.ceil(lo / ys) * ys; k <= hi + 1e-12; k += ys){
+    s += ln(fo.X0, fo.py(k), fo.X1, fo.py(k), "var(--line)", 1, "2 3", 0.75);
+    s += tx(fo.X0 - 6, fo.py(k) + 3.4, (GT.mode === "pitt" || GT.mode === "pot")
+            ? k.toFixed(1) : k.toFixed(2), "var(--muted)", 9.5, "end");
+  }
+  s += yName(fo.X0 - 40, fo.Y0, fo.Y1, ouLab);
+  s += xName(fo.X0, fo.X1, fo.Y1 + 30, "time — " + fmtT(T) + " end to end");
+
+  /* ---- the two traces ---- */
+  var icol = "var(--ox)", ocol = "var(--ox)";
+  if(GT.mode === "pitt" || GT.mode === "pot"){ icol = "var(--red-)"; ocol = "var(--red-)"; }
+
+  if(GT.mode === "gitt"){
+    var dIn = "", dOu = "", u0 = 0.42;
+    for(i = 0; i < GT_NP; i++){
+      var t0 = i * (GT.tau + GT.rest), t1 = t0 + GT.tau, t2 = t1 + GT.rest;
+      var uA = u0 + i * gtDx(), uB = uA + gtDx();
+      var eA = lmE(m, uA), eB = lmE(m, uB);
+      dIn += "M" + fi.px(t0) + " " + fi.py(0) + "L" + fi.px(t0) + " " + fi.py(1)
+           + "L" + fi.px(t1) + " " + fi.py(1) + "L" + fi.px(t1) + " " + fi.py(0)
+           + "L" + fi.px(t2) + " " + fi.py(0) + " ";
+      /* the pulse: an instant iR step, then a √t bend */
+      dOu += "M" + fo.px(t0) + " " + fo.py(eA);
+      dOu += "L" + fo.px(t0) + " " + fo.py(eA + gtIR());
+      for(k = 1; k <= 22; k++){
+        t = GT.tau * k / 22;
+        dOu += "L" + fo.px(t0 + t) + " "
+             + fo.py(eA + gtIR() + gtEtD() * gtShape(t / GT.tau));
+      }
+      /* the rest: iR back at once, then an exponential crawl to the new
+         quasi-equilibrium                                            */
+      var eEnd = eA + gtIR() + gtEtD();
+      dOu += "L" + fo.px(t1) + " " + fo.py(eEnd);
+      for(k = 1; k <= 24; k++){
+        t = GT.rest * k / 24;
+        dOu += "L" + fo.px(t1 + t) + " "
+             + fo.py(eB + (eEnd - eB) * Math.exp(-4.2 * t / GT.rest));
+      }
+    }
+    s += pth(dIn, icol, 2.4);
+    s += pth(dOu, ocol, 2.2);
+    /* the quasi-equilibrium staircase the rests leave behind */
+    var dq = "";
+    for(i = 0; i <= GT_NP; i++){
+      var ti = i * (GT.tau + GT.rest), ui = u0 + i * gtDx();
+      dq += (i ? "L" : "M") + fo.px(ti) + " " + fo.py(lmE(m, ui)) + " ";
+      s += cir(fo.px(ti), fo.py(lmE(m, ui)), 3.0, "var(--stop)");
+    }
+    s += pth(dq, "var(--stop)", 1.4, null, 0.85);
+  }else if(GT.mode === "gal"){
+    var half = T / 2, dI = "", dO = "";
+    dI = "M" + fi.px(0) + " " + fi.py(1) + "L" + fi.px(half * 0.86) + " " + fi.py(1)
+       + "L" + fi.px(half * 0.86) + " " + fi.py(0) + "L" + fi.px(half) + " " + fi.py(0)
+       + "L" + fi.px(half) + " " + fi.py(-1) + "L" + fi.px(half * 1.86) + " " + fi.py(-1)
+       + "L" + fi.px(half * 1.86) + " " + fi.py(0) + "L" + fi.px(T) + " " + fi.py(0);
+    for(k = 0; k <= 70; k++){
+      t = half * 0.86 * k / 70;
+      dO += (k ? "L" : "M") + fo.px(t) + " " + fo.py(4.05 + 0.40 * (t / (half * 0.86) - 0.5)
+            + 0.028 * Math.log(clamp(t / (half * 0.86), 0.01, 0.99)
+              / (1 - clamp(t / (half * 0.86), 0.01, 0.99))));
+    }
+    dO += "L" + fo.px(half) + " " + fo.py(4.42);
+    for(k = 0; k <= 70; k++){
+      t = half + half * 0.86 * k / 70;
+      var z = clamp((t - half) / (half * 0.86), 0.01, 0.99);
+      dO += "L" + fo.px(t) + " " + fo.py(4.05 + 0.40 * (0.5 - z)
+            - 0.028 * Math.log(z / (1 - z)));
+    }
+    s += pth(dI, icol, 2.4);
+    s += pth(dO, ocol, 2.4);
+  }else if(GT.mode === "pitt"){
+    var dI2 = "", dO2 = "", NS = 7;
+    for(i = 0; i < NS; i++){
+      var s0 = i * T / NS, s1 = (i + 1) * T / NS, lev = 0.30 + 0.62 * i / (NS - 1);
+      dI2 += (i ? "L" : "M") + fi.px(s0) + " " + fi.py(lev)
+           + "L" + fi.px(s1) + " " + fi.py(lev);
+      if(i < NS - 1) dI2 += "L" + fi.px(s1) + " " + fi.py(0.30 + 0.62 * (i + 1) / (NS - 1));
+      for(k = 0; k <= 26; k++){
+        t = (s1 - s0) * k / 26;
+        dO2 += (k ? "L" : "M") + fo.px(s0 + t) + " "
+             + fo.py(k === 0 ? 0 : 0.92 * Math.exp(-5.5 * t / (s1 - s0)));
+      }
+      dO2 += "L" + fo.px(s1) + " " + fo.py(0);
+    }
+    s += pth(dI2, icol, 2.4);
+    s += pth(dO2, ocol, 2.2);
+  }else{
+    var dI3 = "M" + fi.px(0) + " " + fi.py(0.9) + "L" + fi.px(T * 0.45) + " " + fi.py(0.9)
+            + "L" + fi.px(T * 0.45) + " " + fi.py(0) + "L" + fi.px(T * 0.55) + " " + fi.py(0)
+            + "L" + fi.px(T * 0.55) + " " + fi.py(-0.9) + "L" + fi.px(T) + " " + fi.py(-0.9);
+    var dO3 = "";
+    for(k = 0; k <= 60; k++){
+      t = T * 0.45 * k / 60;
+      dO3 += (k ? "L" : "M") + fo.px(t) + " " + fo.py(Math.exp(-5.0 * t / (T * 0.45)));
+    }
+    dO3 += "L" + fo.px(T * 0.55) + " " + fo.py(0);
+    for(k = 0; k <= 60; k++){
+      t = T * 0.55 + T * 0.45 * k / 60;
+      dO3 += "L" + fo.px(t) + " " + fo.py(Math.exp(-5.0 * (t - T * 0.55) / (T * 0.45)));
+    }
+    s += pth(dI3, icol, 2.4);
+    s += pth(dO3, ocol, 2.2);
+  }
+
+  /* every word above a frame, as on the first tab */
+  var ttl = {gitt:"① pulse, then wait — the rests give the thermodynamic curve",
+             pitt:"② step the potential — the current says how it relaxed",
+             gal:"③ hold the current — one charge, one discharge",
+             pot:"④ hold the potential — the current decays to nothing"}[GT.mode];
+  s += tx(fi.X0, fi.Y0 - 10, ttl, icol, 11, null, 700);
+  /* one line between the panels, and only one: when the response has
+     been clipped that is the thing worth saying about it        */
+  var clip = GT.mode === "gitt" && gtEt() > GT_CLIP;
+  s += cmArrow(120, 110, 134, clip ? "var(--stop)" : icol,
+       clip                 ? "clipped — a real cell would have met its cut-off here"
+     : GT.mode === "gitt"   ? "the cell answers — and relaxes back in every gap"
+     : GT.mode === "pitt"   ? "the cell answers — a spike that dies away in each step"
+     : GT.mode === "gal"    ? "the cell answers — one charge and one discharge"
+     : "the cell answers — i falls away as the reactant does");
+  el("gtFig").innerHTML = s;
+}
+
+function gtDraw(){
+  gtFig();
+  /* how far lithium actually got, which is set by the TRUE D - using
+     the measured one here would hide the very error it reports  */
+  var D = gtDiff(), pen = Math.sqrt(GT_D * GT.tau), L = gtL();
+  el("gtTv").textContent = fmtT(GT.tau);
+  el("gtRv").textContent = fmtT(GT.rest);
+  el("gtIv").textContent = GT.cur + " mA g⁻¹";
+  el("gtLv").innerHTML = sciH(L * 1e4, 2) + " µm";
+  el("gtEs").textContent = (1000 * gtEs()).toFixed(1) + " mV";
+  el("gtEt").textContent = (1000 * gtEt()).toFixed(1) + " mV";
+  el("gtIR").textContent = (1000 * gtIR()).toFixed(1) + " mV";
+  el("gtRat").textContent = (gtEs() / gtEt()).toFixed(3);
+  el("gtD").innerHTML = sciH(D, 2) + " cm² s⁻¹";
+  el("gtPen").innerHTML = sciH(pen * 1e4, 2) + " µm, " + (100 * gtZ()).toFixed(0)
+                        + " % of r";
+  el("gtDx").textContent = gtDx().toFixed(4) + " in x";
+  el("gtN").textContent = Math.round(0.66 / gtDx()) + " pulses";
+  var d = el("gtVerd");
+  if(GT.mode !== "gitt"){
+    d.className = "verdict flat";
+    d.innerHTML = "<b>The numbers beside this panel are the GITT ones</b> and they stay where "
+      + "they were, because only GITT separates a quasi-equilibrium step from a transient. "
+      + "The protocol drawn above gives you capacity and coulombic efficiency honestly and "
+      + "a diffusion coefficient not at all &mdash; <b>switch back to GITT to measure one</b>.";
+  }else if(gtZ() > 0.5){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>√(Dτ) has reached " + (100 * gtZ()).toFixed(0) + " % of the particle "
+      + "radius, and the answer is now wrong by a factor of "
+      + (GT_D / D).toFixed(1) + ".</b> Lithium has crossed to the far side, so the profile is "
+      + "no longer the semi-infinite one Weppner and Huggins assumed, and the transient runs "
+      + "away from √t. The electrode really has D = 2 × 10⁻¹² cm² s⁻¹; this pulse reports "
+      + sciH(D, 1) + ". <b>Shorten τ, or use a bigger particle</b>, until √(Dτ) is a small "
+      + "fraction of r.";
+  }else if(1000 * gtEs() < 1.5){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>ΔE<sub>s</sub> is only " + (1000 * gtEs()).toFixed(2) + " mV, which a "
+      + "real cell cannot resolve.</b> This pulse moves the composition by "
+      + gtDx().toFixed(4) + " in x, and the curve of ① barely changes over that. D then comes "
+      + "out of a ratio whose numerator is noise. <b>Raise the current or lengthen the "
+      + "pulse</b> &mdash; both move ΔE<sub>s</sub> and ΔE<sub>τ</sub> together, which is why "
+      + "neither of them changes the answer.";
+  }else{
+    d.className = "verdict go";
+    d.innerHTML = "<b>D = " + sciH(D, 2)
+      + " cm² s⁻¹ from two heights.</b> The rest leaves ΔE<sub>s</sub> = "
+      + (1000 * gtEs()).toFixed(1) + " mV of real composition change; the pulse adds "
+      + (1000 * gtEt()).toFixed(1) + " mV of transient on top of it. <b>Their ratio squared is "
+      + "the whole measurement</b>, and √(Dτ) = " + (pen * 1e4).toFixed(2) + " µm is safely "
+      + "inside a particle of " + (L * 1e4).toFixed(2) + " µm, so the semi-infinite assumption "
+      + "holds.";
+  }
+}
+
+/* ---------------------------------------------------------------- 3 --
+   Fig 6: the same LiCoO2 in four cells. Fade and polarisation growth per
+   cycle are the two numbers that separate the four panels of that figure;
+   everything else about the electrode is identical.                 */
+var CY = {elec:"ecdmc", bind:"pvdf", n:50, cut:4.50};
+var CYC = {
+  "ecdmc|pvdf": {fade:0.0090, grow:0.00220, ce:0.978, nm:"LiPF₆/EC-DMC with PVdF"},
+  "mtfp|pvdf":  {fade:0.0035, grow:0.00090, ce:0.991, nm:"LiPF₆/MTFP with PVdF"},
+  "ecdmc|sbr":  {fade:0.0030, grow:0.00080, ce:0.992, nm:"LiPF₆/EC-DMC with SBR/CMC"},
+  "mtfp|sbr":   {fade:0.0003, grow:0.00010, ce:0.999, nm:"LiPF₆/MTFP with SBR/CMC"}
+};
+function cyCell(){ return CYC[CY.elec + "|" + CY.bind]; }
+function cyPol(c){ return 0.030 + cyCell().grow * (c - 1); }
+/* The charge of cycle c stops when the measured potential - the
+   thermodynamic one PLUS the polarisation - meets the cut-off, so a
+   growing polarisation shortens the run on its own. On top of that sits
+   the inventory the side reactions have taken for good.           */
+function cyQch(c){
+  var m = LMAT.LCO;
+  return m.th * lmX(m, CY.cut - cyPol(c)) * Math.pow(1 - cyCell().fade, c - 1);
+}
+function cyQ(c){ return cyQch(c) * cyCell().ce; }   /* what comes back out */
+
+function cyFig(){
+  var s = "", i, m = LMAT.LCO, C = cyCell();
+  var f = fr(74, 500, 32, 240, 0, 210, 3.30, 4.85);
+  s += axLin(f, "specific capacity / mA h g\u207b\u00b9", "cell potential / V",
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(1); });
+  var show = [1];
+  for(i = 10; i <= CY.n; i += 10) show.push(i);
+  if(show[show.length - 1] !== CY.n) show.push(CY.n);
+  for(i = 0; i < show.length; i++){
+    var c = show[i], qc = cyQch(c), qd = cyQ(c), pol = cyPol(c);
+    /* the material that is left still runs over the same span of
+       composition, there is simply less of it - so the curve is the
+       same curve, squeezed into a shorter capacity axis          */
+    var xtop = lmX(m, CY.cut - pol);
+    var last = c === CY.n, op = last ? 1 : 0.28 + 0.5 * i / show.length;
+    var col = last ? "var(--red-)" : "var(--ox)", w = last ? 2.6 : 1.5;
+    /* charge: from the discharged state up, lifted by the polarisation.
+       Every cycle starts at the same composition, which is why the
+       loops nest instead of sliding about                          */
+    s += pth(curve(f, (function(pp, xt, lim){
+        return function(x){ return lmE(m, xt * x / lim) + pp; };
+      })(pol, xtop, qc), 0, qc, 170), col, w, null, op);
+    /* discharge: back down the same curve, pushed below it. It starts at
+       the top of the charge and stops short of the composition it began
+       from, and that shortfall IS the coulombic efficiency        */
+    s += pth(curve(f, (function(lim, pp, xt){
+        return function(x){ return lmE(m, xt * (lim - x) / lim) - pp; };
+      })(qc, pol, xtop), 0, qd, 170), col, w, null, op);
+    /* the turn at the top of the charge, which closes the loop */
+    s += ln(f.px(qc), f.py(clamp(lmE(m, xtop) + pol, 3.3, 4.85)),
+            f.px(qc), f.py(clamp(lmE(m, xtop) - pol, 3.3, 4.85)), col, w, null, op);
+  }
+  s += ln(f.X0, f.py(CY.cut), f.X1, f.py(CY.cut), "var(--stop)", 1.3, "6 4", 0.8);
+  /* both notes above the frame, where no loop can reach them */
+  s += tx(f.X0, f.Y0 - 10, C.nm, "var(--ink-2)", 10.5, null, 700);
+  s += tx(f.X1, f.Y0 - 10, "cycle 1 \u2192 " + CY.n + ": "
+          + (100 * cyQ(CY.n) / cyQ(1)).toFixed(0) + " % left",
+          "var(--red-)", 10.5, "end", 700);
+  el("cyFig").innerHTML = s;
+}
+
+function cyDraw(){
+  cyFig();
+  var C = cyCell(), q1 = cyQ(1), qn = cyQ(CY.n);
+  el("cyNv").textContent = CY.n + " cycles";
+  el("cyCv").textContent = CY.cut.toFixed(2) + " V";
+  el("cyQ1").textContent = q1.toFixed(0) + " mA h g⁻¹";
+  el("cyQn").textContent = qn.toFixed(0) + " mA h g⁻¹";
+  el("cyRet").textContent = (100 * qn / q1).toFixed(1) + " %";
+  el("cyFade").textContent = (100 * C.fade).toFixed(2) + " % per cycle";
+  el("cyP1").textContent = (2000 * cyPol(1)).toFixed(0) + " mV peak to peak";
+  el("cyPn").textContent = (2000 * cyPol(CY.n)).toFixed(0) + " mV peak to peak";
+  el("cyCE").textContent = (100 * C.ce).toFixed(1) + " %";
+  el("cyWl").textContent = (2 * cyPol(CY.n) * qn).toFixed(1) + " W h kg⁻¹";
+  var d = el("cyVerd");
+  var ret = qn / q1;
+  if(ret > 0.97 && C.grow < 0.0005){
+    d.className = "verdict go";
+    d.innerHTML = "<b>" + (100 * ret).toFixed(1) + " % left after " + CY.n + " cycles, and the "
+      + "loop has hardly fattened.</b> The electrolyte is not being oxidised at "
+      + CY.cut.toFixed(2) + " V and the binder is holding the particles where they were. "
+      + "<b>This is the combination the article ends on</b>: a functional electrolyte and a "
+      + "functional binder together, with no change to the active material at all.";
+  }else if(C.grow > 0.0015){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>The loop is " + (2000 * (cyPol(CY.n) - cyPol(1))).toFixed(0)
+      + " mV fatter than it started and " + (100 * (1 - ret)).toFixed(0) + " % shorter.</b> "
+      + "Both at once: the interface is growing impedance <i>and</i> consuming lithium. "
+      + "At CE = " + (100 * C.ce).toFixed(1) + " % the cell loses "
+      + (100 * (1 - Math.pow(C.ce, 100))).toFixed(0) + " % of its charge over a hundred cycles. "
+      + "<b>Read the fatness for resistance and the shortness for inventory</b> — they are "
+      + "separate faults with separate cures.";
+  }else{
+    d.className = "verdict flat";
+    d.innerHTML = "<b>" + (100 * ret).toFixed(1) + " % after " + CY.n + " cycles.</b> Changing "
+      + "one of the two components has taken most of the damage out; changing the other as well "
+      + "takes out nearly all of it. <b>The point of the figure is that neither change touched "
+      + "the LiCoO₂</b>, so none of this is a property of the material being tested.";
+  }
+}
+
+/* ---------------------------------------------------------------- 4 --
+   Fig 8: rate capability. The usable fraction at a current density is the
+   same 1 - i/i_lim that ended the fixed-current run on the first tab; the
+   salt sets i_lim through the conductivity and the interfacial term. */
+var RT = {salt:"fsa", lj:1.398, mg:5, cut:3.00};
+var RTS = {
+  fsa:  {nm:"LiFSA : SL = 1 : 3",  r:2.0,  ri:1.4,  jl:3400, c:"var(--go)"},
+  tfsa: {nm:"LiTFSA : SL = 1 : 3", r:4.5,  ri:2.2,  jl:1900, c:"var(--ox)"},
+  bf4:  {nm:"LiBF₄ : SL = 1 : 3",  r:4.3,  ri:6.0,  jl:1200, c:"var(--red-)"}
+};
+function rtJ(){ return Math.pow(10, RT.lj); }        /* mA per gram       */
+function rtSalt(){ return RTS[RT.salt]; }
+function rtQmax(){ return lmQ("LCO", 4.50); }
+/* the drop that is there from the first instant: ohmic plus interfacial,
+   both proportional to the AREAL current                            */
+function rtDrop(j){
+  var S = rtSalt(), ja = j * RT.mg / 1000;           /* mA per cm2        */
+  return ja * (S.r + S.ri) / 1000 * 8;
+}
+/* how far the run gets before transport stops it */
+function rtFlim(j){ return clamp(1 - j / (rtSalt().jl / Math.sqrt(RT.mg / 5)), 0.02, 1); }
+function rtE(j, q){
+  var m = LMAT.LCO, fl = rtFlim(j), u = q / rtQmax();
+  if(u >= fl) return NaN;
+  return lmDis(m, lmX(m, 4.50), q) - rtDrop(j) - 0.055 * Math.log(fl / (fl - u));
+}
+/* where that curve meets the cut-off: the capacity you actually get.
+   The concentration term runs to minus infinity at the transport limit,
+   so a crossing always exists below it and the bisection cannot miss */
+function rtQ(j){
+  var lo = 0, hi = rtQmax() * rtFlim(j) * 0.9999, i, mid, e;
+  if(rtE(j, lo) < RT.cut) return 0;
+  for(i = 0; i < 46; i++){
+    mid = (lo + hi) / 2;
+    e = rtE(j, mid);
+    if(!isFinite(e) || e < RT.cut) hi = mid; else lo = mid;
+  }
+  return lo;
+}
+
+/* the concentration term runs to minus infinity over the last fraction
+   of a per cent of the run, so an evenly spaced sampler draws a curve
+   that appears to stop in mid-air. Sample on a cubic instead, which
+   crowds the points into the knee and leaves the plateau alone.  */
+function rtPath(f, j, qe, N){
+  var d = "", i, t, x, y;
+  for(i = 0; i <= N; i++){
+    t = i / N;
+    x = qe * (1 - Math.pow(1 - t, 3));
+    y = rtE(j, x);
+    if(!isFinite(y) || y < f.ylo || y > f.yhi) continue;
+    d += (d ? "L" : "M") + f.px(x).toFixed(1) + " " + f.py(y).toFixed(1) + " ";
+  }
+  return d;
+}
+
+function rtFig(){
+  var s = "", i, S = rtSalt();
+  var f = fr(74, 500, 32, 240, 0, 190, 2.40, 4.35);
+  s += axLin(f, "specific capacity / mA h g⁻¹", "cell potential / V",
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(1); });
+  /* every curve is drawn to where IT meets the cut-off, not to the edge
+     of the axis: the knee is a few mA h g-1 wide and a sampler that
+     stops at the frame walks straight past it                      */
+  var ladder = [25, 50, 100, 200, 400, 800, 1600];
+  for(i = 0; i < ladder.length; i++){
+    var j = ladder[i], qe = rtQ(j);
+    if(qe < 1) continue;
+    s += pth(rtPath(f, j, qe, 150), S.c, 1.4, null, 0.30);
+  }
+  /* the one you set, solid, and the dot where the cut-off takes it */
+  var jj = rtJ(), qq = rtQ(jj);
+  if(qq > 1){
+    s += pth(rtPath(f, jj, qq, 260), S.c, 2.8);
+    s += cir(f.px(qq), f.py(RT.cut), 4.4, S.c);
+  }
+  s += ln(f.X0, f.py(RT.cut), f.X1, f.py(RT.cut), "var(--stop)", 1.3, "6 4", 0.85);
+  s += tx(f.X0, f.Y0 - 10, S.nm, "var(--ink-2)", 10.5, null, 700);
+  s += tx(f.X1, f.Y0 - 10, jj.toFixed(0) + " mA g⁻¹ → " + qq.toFixed(0) + " mA h g⁻¹",
+          S.c, 10.5, "end", 700);
+  el("rtFig").innerHTML = s;
+}
+
+function rtDraw(){
+  rtFig();
+  var S = rtSalt(), j = rtJ(), q = rtQ(j), q0 = rtQ(25);
+  var ja = j * RT.mg / 1000, eav = 0, k, nn = 0;
+  for(k = 1; k <= 60; k++){
+    var e = rtE(j, q * k / 60);
+    if(isFinite(e)){ eav += e; nn++; }
+  }
+  eav = nn ? eav / nn : 0;
+  el("rtJv").textContent = j.toFixed(0) + " mA g⁻¹";
+  el("rtMv").textContent = RT.mg.toFixed(1) + " mg cm⁻²";
+  el("rtCv").textContent = RT.cut.toFixed(2) + " V";
+  el("rtCr").textContent = (j / 180).toFixed(2) + " C";
+  el("rtJa").textContent = ja.toFixed(2) + " mA cm⁻²";
+  el("rtIR").textContent = (1000 * rtDrop(j)).toFixed(0) + " mV";
+  el("rtQ").textContent = q.toFixed(0) + " mA h g⁻¹";
+  el("rtRet").textContent = (100 * q / Math.max(q0, 1e-6)).toFixed(0) + " %";
+  el("rtLim").textContent = (100 * rtFlim(j)).toFixed(0) + " % of the lithium";
+  el("rtEav").textContent = eav.toFixed(2) + " V";
+  el("rtW").textContent = (eav * q).toFixed(0) + " W h kg⁻¹";
+  var d = el("rtVerd");
+  if(q / Math.max(q0, 1e-6) > 0.9){
+    d.className = "verdict go";
+    d.innerHTML = "<b>" + (100 * q / q0).toFixed(0) + " % of the slow capacity at "
+      + (j / 180).toFixed(2) + " C.</b> The drop from the first instant is only "
+      + (1000 * rtDrop(j)).toFixed(0) + " mV and transport still reaches "
+      + (100 * rtFlim(j)).toFixed(0) + " % of the lithium, so the curve meets "
+      + RT.cut.toFixed(2) + " V with nothing left behind. <b>At this rate the plot is "
+      + "measuring the material, not the cell.</b>";
+  }else if(rtFlim(j) < 0.5){
+    d.className = "verdict stop";
+    d.innerHTML = "<b>Transport reaches only " + (100 * rtFlim(j)).toFixed(0)
+      + " % of the lithium before it gives out.</b> This is the diffusion limit, not the "
+      + "cut-off: the supply of Li⁺ to the electrode cannot keep up with "
+      + ja.toFixed(2) + " mA cm⁻², and the potential runs away at the knee. <b>None of this "
+      + "capacity is lost</b> &mdash; drop back to 25 mA g⁻¹ and all of it comes back, which "
+      + "is the difference between this figure and ③.";
+  }else{
+    d.className = "verdict flat";
+    d.innerHTML = "<b>" + q.toFixed(0) + " mA h g⁻¹, " + (100 * q / q0).toFixed(0)
+      + " % of the slow value.</b> " + (1000 * rtDrop(j)).toFixed(0) + " mV of that loss is "
+      + "there from the first instant &mdash; ohmic and interfacial, and proportional to "
+      + ja.toFixed(2) + " mA cm⁻² &mdash; and the rest is the knee at the end. <b>Switch "
+      + "salts and watch which part moves</b>: LiFSA mends the first, and the gap between "
+      + "LiTFSA and LiBF₄ at nearly equal conductivity is all interface.";
+  }
+}
+
+
+/* ======================= CONTROLS ===================================== */
+function bind(id, fn){
+  document.getElementById(id).addEventListener("input", function(){ fn(+this.value); });
+}
+pillGroup("bxN", function(v){ BX.n = +v; bxSync(); });
+bind("bxV", function(v){ BX.V = v; bxSync(); });
+bind("bxA", function(v){ BX.A = v; bxSync(); });
+bind("bxM", function(v){ BX.lm = v; bxSync(); });
+bind("bxC", function(v){ BX.C = v; bxSync(); });
+[["bxP1", {V:50, A:10, lm:-2, C:1.0}],
+ ["bxP2", {V:5, A:50, lm:-2, C:1.0}],
+ ["bxP3", {V:100, A:5, lm:-3.1, C:1.0}]].forEach(function(q){
+  el(q[0]).addEventListener("click", function(){
+    var k; for(k in q[1]){ if(Object.prototype.hasOwnProperty.call(q[1], k)) BX[k] = q[1][k]; }
+    el("bxV").value = BX.V; el("bxA").value = BX.A;
+    el("bxM").value = BX.lm; el("bxC").value = BX.C;
+    bxSync();
+  });
+});
+
+bind("cmF", function(v){ CM.f = v; later("cm", cmDraw); });
+bind("cmR", function(v){ CM.r = v; later("cm", cmDraw); });
+bind("cmE", function(v){ CM.eta = v / 1000; later("cm", cmDraw); });
+bind("cmB", function(v){ CM.bg = v; later("cm", cmDraw); });
+
+/* ---- 1: the pair of electrodes ---- */
+pillGroup("lmPos", function(v){ LM.pos = v; later("lm", lmDraw); });
+pillGroup("lmNeg", function(v){ LM.neg = v; later("lm", lmDraw); });
+bind("lmC", function(v){ LM.cut = v; later("lm", lmDraw); });
+[["lmP1", {pos:"LNO", neg:"GR",  cut:4.30}],
+ ["lmP2", {pos:"LMO", neg:"LTO", cut:4.30}],
+ ["lmP3", {pos:"LFP", neg:"GR",  cut:3.90}]].forEach(function(q){
+  el(q[0]).addEventListener("click", function(){
+    LM.pos = q[1].pos; LM.neg = q[1].neg; LM.cut = q[1].cut;
+    pillSet("lmPos", LM.pos); pillSet("lmNeg", LM.neg);
+    el("lmC").value = LM.cut;
+    later("lm", lmDraw);
+  });
+});
+
+/* ---- 2: the protocol ---- */
+pillGroup("gtMode", function(v){ GT.mode = v; later("gt", gtDraw); });
+bind("gtT", function(v){ GT.tau = v; later("gt", gtDraw); });
+bind("gtR", function(v){ GT.rest = v; later("gt", gtDraw); });
+bind("gtI", function(v){ GT.cur = v; later("gt", gtDraw); });
+bind("gtL", function(v){ GT.lL = v; later("gt", gtDraw); });
+
+/* ---- 3: what the cell is made of ---- */
+pillGroup("cyElec", function(v){ CY.elec = v; later("cy", cyDraw); });
+pillGroup("cyBind", function(v){ CY.bind = v; later("cy", cyDraw); });
+bind("cyN", function(v){ CY.n = v; later("cy", cyDraw); });
+bind("cyC", function(v){ CY.cut = v; later("cy", cyDraw); });
+
+/* ---- 4: how fast you ask ---- */
+pillGroup("rtSalt", function(v){ RT.salt = v; later("rt", rtDraw); });
+bind("rtJ", function(v){ RT.lj = v; later("rt", rtDraw); });
+bind("rtM", function(v){ RT.mg = v; later("rt", rtDraw); });
+bind("rtC", function(v){ RT.cut = v; later("rt", rtDraw); });
+
+/* ---- the page's own tab switcher shows and hides; this only defers the
+       first draw of a panel until it is actually looked at ---- */
+var PANEL_SHOW = {}, SHOWN = {};
+[].slice.call(document.querySelectorAll(".tab")).forEach(function(t){
+  t.addEventListener("click", function(){
+    var id = t.getAttribute("aria-controls");
+    if(PANEL_SHOW[id] && !SHOWN[id]){ SHOWN[id] = 1; PANEL_SHOW[id](); }
+  });
+});
+PANEL_SHOW["p-prof"] = function(){
+  later("lm", lmDraw); later("gt", gtDraw); later("cy", cyDraw); later("rt", rtDraw);
+};
+
+cmDraw();
+
+
+/* ================= CONCEPT CHECK QUESTIONS ============================ */
+var QZ1 = [
+ {q:"A coulometric cell is exhausting a solution with p = mA/V = 1.0 &times; 10<sup>&minus;3</sup> s<sup>&minus;1</sup>. How long must it run to consume 99.9 % of the reactant?",
+  o:["About 1000 s, one time constant",
+     "About 6900 s &mdash; ln(1000)/p",
+     "About 3000 s, three time constants",
+     "It cannot be known without the concentration"],
+  a:1,
+  w:"C falls as e<sup>&minus;pt</sup>, so the time to leave a fraction x is ln(1/x)/p: 2.3/p for 90 %, 4.6/p for 99 % and <b>6.9/p for 99.9 %</b> &mdash; 6900 s here, nearly two hours. One time constant leaves 37 % and three leave 5 %. <b>The concentration does not enter</b>: it sets the current, not the clock, which is the useful and slightly surprising part."},
+
+ {q:"Two cells have the same electrode and the same stirring. One holds 100 mL, the other 10 mL. How do their electrolysis times compare?",
+  o:["The same: the smaller cell has proportionally less to remove",
+     "The smaller one is &radic;10 times faster",
+     "The smaller one is ten times faster",
+     "The larger one is faster, because it holds more reactant to drive the current"],
+  a:2,
+  w:"p = mA/V is inversely proportional to volume, and every time on the clock is a multiple of 1/p. <b>Ten times less solution, ten times faster</b> &mdash; and the same argument the other way for area. It is why bulk electrolysis cells are thin, why a battery electrode is porous, and why a flow cell has a millimetre gap. The charge, of course, falls tenfold too: nFVC&deg;."},
+
+ {q:"Halfway through an electrolysis (f = &frac12;) of a one-electron couple, where is the equilibrium potential?",
+  o:["At E&deg;&prime;, because the two concentrations are equal",
+     "59 mV above E&deg;&prime;",
+     "It depends on the current being drawn",
+     "At the potential being applied"],
+  a:0,
+  w:"E<sub>eq</sub> = E&deg;&prime; + (RT/nF)ln[f/(1&minus;f)], and at f = &frac12; the logarithm is zero. That is the half-way point of a coulometric titration, exactly as it is of a potentiometric one. The applied potential is somewhere else entirely &mdash; that difference is what drives the current &mdash; and E<sub>eq</sub> is a property of the solution, not of the current."},
+
+ {q:"During a constant-potential electrolysis the anodic plateau has fallen to a fifth of its starting value. What has the cathodic plateau of the product done?",
+  o:["Nothing: the product does not reach the electrode",
+     "It has also fallen to a fifth",
+     "It has risen to four fifths of the original anodic plateau",
+     "It has risen, but by how much depends on the product&rsquo;s diffusion coefficient"],
+  a:2,
+  w:"Every molecule that leaves the reduced form appears in the oxidised one, so with similar transport coefficients <b>the two plateaux always add to the starting one</b>: 20 % left means 80 % made. That sum is the best check the experiment has &mdash; if it sags, the product is being lost, and the coulometry will not close either. Strictly the two transport coefficients differ a little with D<sup>2/3</sup>, which is the grain of truth in the last option, but the effect is a few per cent, not a factor."},
+
+ {q:"In a galvanostatic experiment you double the applied current. What happens to the transition time and to the charge collected before it?",
+  o:["Both halve, since twice the current empties the cell twice as fast",
+     "The transition time falls by a fixed ln2/p whatever the current was, and the charge may rise or fall",
+     "Both fall: t<sub>tr</sub> goes from (i&deg;/i &minus; 1)/p to (i&deg;/2i &minus; 1)/p, and the converted fraction drops from 1 &minus; i/i&deg; to 1 &minus; 2i/i&deg;",
+     "The transition time is unchanged and the charge doubles"],
+  a:2,
+  w:"At a fixed current the bulk falls <b>linearly</b> — i/nF moles a second whatever is left — so the transport-limited current falls linearly too and the plateau ends where they meet: <code>f = 1 &minus; i/i&deg;</code> and <code>t<sub>tr</sub> = (1/p)(i&deg;/i &minus; 1)</code>. Doubling i therefore does two things at once, and both are bad for the yield: the plateau ends sooner, roughly halving once i&deg;/i is large, and the fraction converted falls by i/i&deg;. <b>There is no optimum current and no ceiling</b> — gentler is always more complete, only slower, because the cost in time is f/(1&minus;f) against the ln[1/(1&minus;f)] a fixed potential pays. That is the whole argument for doing exhaustive electrolysis potentiostatically: 99.9 % costs 6.9/p one way and 999/p the other. The exponential you may be reaching for belongs to the other mode, where the potential is fixed and the current is free to follow the concentration &mdash; the first tab puts the two clocks side by side."},
+
+ {q:"A galvanostatic cell shows the right plateau length but the whole plateau sits 150 mV lower than expected. What is the most likely cause, and does the measured capacity change?",
+  o:["Uncompensated resistance; the capacity is unchanged",
+     "A side reaction; the capacity is overstated",
+     "The reactant concentration is lower than assumed; the capacity is understated",
+     "The reference electrode has drifted; the capacity is overstated"],
+  a:0,
+  w:"At a fixed current, iR<sub>u</sub> is a constant offset: it moves the whole curve and costs voltage, but <b>the charge does not care what the potential was</b>, so the transition time and the capacity are untouched. A side reaction would shorten the plateau and spoil the coulombic efficiency; a lower concentration would shorten it too. A drifting reference would also shift the curve &mdash; which is why the diagnosis is made by changing the current and seeing whether the offset scales with it."}
+];
+var LETTERS = "ABCD";
+var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxPm7WrbttFu6-gnTi__IcUPt-816GthK0eI8TPuwOZyYlcRW3RAWJlmsr791moxBc5GA/exec";
+
+function code(str){
+  var h=0x811c9dc5;
+  for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(h+((h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24)))>>>0; }
+  return ("0000000"+h.toString(16).toUpperCase()).slice(-8);
+}
+
+/* n: 1 or 2, the suffix on every element id of that check's panel */
+function makeQuiz(n, QZ, label, STORE){
+  function E(id){ return document.getElementById(id + n); }
+  var picks=new Array(QZ.length).fill(-1);
+  var sId=E("sId"), elTally=E("tally"), elBar=E("scorebar"), elScore=E("scoreNum"),
+      elWho=E("whoLine"), elIdHint=E("idHint"), dlBtn=E("dlBtn"), dlHint=E("dlHint"),
+      sendBtn=E("sendBtn"), root=E("quiz");
+  var startedAt=null, finishedAt=null;
+
+  function save(){
+    try{ localStorage.setItem(STORE,JSON.stringify({i:sId.value,p:picks,s:startedAt,t:finishedAt})); }catch(e){}
+  }
+  function loadState(){
+    try{
+      var d=JSON.parse(localStorage.getItem(STORE)||"null");
+      if(d){ sId.value=d.i||""; if(Array.isArray(d.p)&&d.p.length===QZ.length) picks=d.p.slice();
+             startedAt=d.s||null; finishedAt=d.t||null; }
+    }catch(e){}
+  }
+  function started(){ return picks.some(function(p){return p>=0;}); }
+  function scoreOf(){ var s=0; for(var i=0;i<QZ.length;i++) if(picks[i]===QZ[i].a) s++; return s; }
+  function answered(){ return picks.filter(function(p){return p>=0;}).length; }
+
+  function receipt(){
+    var s=scoreOf(), pct=Math.round(s/QZ.length*100), id=(sId.value||"").trim();
+    var stamp=finishedAt||new Date().toISOString();
+    var vc=code(id+"|"+stamp+"|"+picks.join(""));
+    var head=["lecture","student_id","completed_utc","score","total","percent","verification"];
+    var row=[label,id,stamp,s,QZ.length,pct,vc];
+    for(var i=0;i<QZ.length;i++){ head.push("a"+(i+1)); row.push(picks[i]>=0?LETTERS[picks[i]]:"-"); }
+    for(var j=0;j<QZ.length;j++){ head.push("ok"+(j+1)); row.push(picks[j]===QZ[j].a?1:0); }
+    function cell(v){ v=String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    return {csv:head.join(",")+"\n"+row.map(cell).join(",")+"\n", vcode:vc, score:s, pct:pct, id:id};
+  }
+
+  function render(){
+    var done=answered(), all=(done===QZ.length);
+    elTally.textContent=done+" / "+QZ.length+" answered";
+    elBar.hidden=!all;
+    sId.readOnly=started();
+    elIdHint.innerHTML = all
+      ? "<strong>Attempt complete.</strong> Your answers are final. Every question now shows the correct answer and why — read them before you close this page."
+      : started() ? "<strong>Attempt in progress.</strong><span class=\"locked\">ID locked</span><br>Each answer is final."
+                  : "<strong>One attempt.</strong> Enter your student ID before you begin — it locks once you answer the first question.";
+    if(all){
+      if(!finishedAt){ finishedAt=new Date().toISOString(); save(); }
+      var r=receipt();
+      elScore.innerHTML=r.score+' <small>/ '+QZ.length+'  ·  '+r.pct+' %</small>';
+      elWho.innerHTML="Student ID <b>"+esc(r.id||"—")+"</b> &nbsp;·&nbsp; Verification <b>"+r.vcode+"</b>";
+    }
+    for(var i=0;i<QZ.length;i++){
+      var box=root.querySelector('.opts[data-q="'+i+'"]');
+      var kids=[].slice.call(box.children), why=box.parentNode.querySelector(".why");
+      if(picks[i]<0){ kids.forEach(function(o){o.disabled=false;o.className="opt";}); why.hidden=true; }
+      else{
+        (function(qi){ kids.forEach(function(o,j){
+          o.disabled=true;
+          o.className="opt"+(j===QZ[qi].a?" right":(j===picks[qi]?" wrong":""));
+        }); })(i);
+        var _note=(picks[i]!==QZ[i].a)
+          ? '<span class="misc">You chose <b>'+LETTERS[picks[i]]+'</b>. '
+            + 'The correct answer is <b>'+LETTERS[QZ[i].a]+'</b>.</span>'
+          : "";
+        why.innerHTML=_note+QZ[i].w; why.hidden=false;
+      }
+    }
+  }
+
+  root.innerHTML=QZ.map(function(item,i){
+    return '<div class="card q"><div class="card-b">'
+      +'<p class="stem"><b style="font-family:IBM Plex Mono,monospace;color:var(--muted);font-size:12px">Q'+(i+1)+'</b>  '+item.q+'</p>'
+      +'<div class="opts" data-q="'+i+'">'+item.o.map(function(o,j){
+          return '<button class="opt" data-i="'+j+'"><span class="ltr">'+LETTERS[j]+'</span><span>'+o+'</span></button>';
+        }).join("")+'</div><p class="why" hidden></p></div></div>';
+  }).join("");
+
+  [].slice.call(root.querySelectorAll(".opts")).forEach(function(box){
+    box.addEventListener("click",function(ev){
+      var b=ev.target.closest(".opt");
+      if(!b||b.disabled) return;
+      var qi=+box.getAttribute("data-q");
+      if(picks[qi]>=0) return;
+      if(!(sId.value||"").trim()){
+        elIdHint.innerHTML="<strong style=\"color:var(--stop)\">Enter your student ID first.</strong> It is written into the result file you submit.";
+        sId.focus(); return;
+      }
+      if(!startedAt) startedAt=new Date().toISOString();
+      picks[qi]=+b.getAttribute("data-i");
+      save(); render();
+    });
+  });
+  sId.addEventListener("input",save);
+
+  dlBtn.addEventListener("click",function(){
+    var id=(sId.value||"").trim();
+    if(!id){ dlHint.textContent="Enter your student ID first — it goes into the file."; return; }
+    var r=receipt();
+    try{
+      var blob=new Blob([r.csv],{type:"text/csv;charset=utf-8"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url; a.download="CH40051-"+label+"-check_"+id.replace(/[^A-Za-z0-9_-]/g,"")+".csv";
+      a.style.display="none";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      dlHint.textContent="Saved. Hand it in as your instructor directs.";
+    }catch(e){
+      dlHint.textContent="Your browser blocked the download. Screenshot this panel and submit that instead.";
+    }
+  });
+
+  /* ---- submit straight to the course sheet -------------------------------- */
+  if(SUBMIT_URL){
+    sendBtn.hidden=false;
+    dlHint.textContent="Press Submit to send your result to the course. The download is a backup.";
+  }
+  sendBtn.addEventListener("click",function(){
+    var id=(sId.value||"").trim();
+    if(!id){ dlHint.textContent="Enter your student ID first."; return; }
+    var r=receipt();
+    var payload={
+      lecture:label, student_id:id, completed_utc:finishedAt||new Date().toISOString(),
+      score:r.score, total:QZ.length, percent:r.pct, verification:r.vcode,
+      answers:picks.map(function(p){ return p>=0?LETTERS[p]:"-"; }),
+      ok:picks.map(function(p,i){ return p===QZ[i].a?1:0; })
+    };
+    sendBtn.disabled=true;
+    dlHint.textContent="Sending...";
+    fetch(SUBMIT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(j){
+      if(j && j.ok){
+        sendBtn.textContent="Submitted ✓";
+        dlHint.textContent="Recorded for student ID "+id+". You can close this page.";
+      }else{
+        sendBtn.disabled=false;
+        sendBtn.textContent="Submit to the course";
+        dlHint.textContent="Not recorded — "+((j && j.error) || "the course sheet refused it.")
+          + " Keep the downloaded file and tell your instructor if this looks wrong.";
+      }
+    })
+    .catch(function(){
+      fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify(payload)}).catch(function(){});
+      sendBtn.disabled=false;
+      sendBtn.textContent="Submit to the course";
+      dlHint.textContent="Sent, but the confirmation did not come back. "
+        + "Download the file as well and keep it - it is your proof of submission.";
+    });
+  });
+
+  loadState();
+  render();
+}
+
+makeQuiz(1, QZ1, "L17-BULK", "ch40051-l17bulk-check-v1");
+
+})();
+</script>
+</body>
+</html>
