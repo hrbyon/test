@@ -78,6 +78,9 @@ input[type=range]:focus-visible{outline:2px solid var(--red-);outline-offset:3px
 .slider-row .val{font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .readout{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dotted var(--line)}
 .readout:last-child{border-bottom:0}
+/* a readout block that the selected protocol cannot fill */
+.readouts.offduty .readout .v{color:var(--line-2)}
+.readouts.offduty .readout .k{opacity:.55}
 .readout .k{font-size:13px;color:var(--muted)}
 .rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .rgrid .readout:last-child{border-bottom:1px dotted var(--line)}
@@ -682,8 +685,8 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
           <div class="card-b stack" style="gap:12px">
             <svg id="gtFig" viewBox="0 0 520 318" style="width:100%;height:auto" role="img"
                  aria-label="Two stacked panels against a shared time axis. Above, the quantity the experimenter controls, drawn as a tinted panel. Below, the cell's response in the other quantity. The pair redraws for each of the four protocols."></svg>
-            <p class="fld" style="margin:0 0 -4px">What GITT returns</p>
-          <div class="readouts">
+            <p class="fld" style="margin:0 0 -4px" id="gtHead">What GITT returns</p>
+          <div class="readouts" id="gtOut">
             <div class="readout"><span class="k">ΔE<sub>s</sub>, the step the rest leaves</span><span class="v" id="gtEs">&mdash;</span></div>
             <div class="readout"><span class="k">ΔE<sub>τ</sub>, the transient in the pulse</span><span class="v" id="gtEt">&mdash;</span></div>
             <div class="readout"><span class="k">iR<sub>u</sub>, gone the instant i stops</span><span class="v" id="gtIR">&mdash;</span></div>
@@ -1851,7 +1854,9 @@ function gtFig(){
     lo = lmE(m, 0.42) - 0.02;
   }else if(GT.mode === "gal"){ lo = 3.55; hi = 4.55; }
   else if(GT.mode === "pitt"){ lo = 0; hi = 1.05; }
-  else { lo = 0; hi = 1.05; }
+  /* potentiostatic reverses the sign of the potential partway, so the
+     current it draws has to reverse too - the frame holds both     */
+  else { lo = -1.12; hi = 1.12; }
   fo = fr(78, 500, 140, 248, 0, T, lo, hi);
   s += rc(fo.X0, fo.Y0, fo.X1 - fo.X0, fo.Y1 - fo.Y0, "var(--surface-2)", 0.5, 4);
   var ys = nice((hi - lo) / 4);
@@ -1945,18 +1950,28 @@ function gtFig(){
     var dI3 = "M" + fi.px(0) + " " + fi.py(0.9) + "L" + fi.px(T * 0.45) + " " + fi.py(0.9)
             + "L" + fi.px(T * 0.45) + " " + fi.py(0) + "L" + fi.px(T * 0.55) + " " + fi.py(0)
             + "L" + fi.px(T * 0.55) + " " + fi.py(-0.9) + "L" + fi.px(T) + " " + fi.py(-0.9);
+    /* the current takes the sign of the potential that drives it: an
+       anodic step draws i > 0, and the cathodic one after it draws
+       i < 0. Each decays towards zero as the reactant near the
+       electrode is used up, and each starts with a vertical jump,
+       since nothing about the double layer is slow.              */
     var dO3 = "";
     for(k = 0; k <= 60; k++){
       t = T * 0.45 * k / 60;
       dO3 += (k ? "L" : "M") + fo.px(t) + " " + fo.py(Math.exp(-5.0 * t / (T * 0.45)));
     }
-    dO3 += "L" + fo.px(T * 0.55) + " " + fo.py(0);
+    dO3 += "L" + fo.px(T * 0.45) + " " + fo.py(0)
+         + "L" + fo.px(T * 0.55) + " " + fo.py(0);
     for(k = 0; k <= 60; k++){
       t = T * 0.55 + T * 0.45 * k / 60;
-      dO3 += "L" + fo.px(t) + " " + fo.py(Math.exp(-5.0 * (t - T * 0.55) / (T * 0.45)));
+      dO3 += "L" + fo.px(t) + " " + fo.py(-Math.exp(-5.0 * (t - T * 0.55) / (T * 0.45)));
     }
     s += pth(dI3, icol, 2.4);
     s += pth(dO3, ocol, 2.2);
+    s += tx(fo.px(T * 0.30), fo.py(0.80), "oxidation — i > 0",
+            "var(--muted)", 9.5, "middle");
+    s += tx(fo.px(T * 0.80), fo.py(-0.80), "reduction — i < 0",
+            "var(--muted)", 9.5, "middle");
   }
 
   /* every word above a frame, as on the first tab */
@@ -1973,7 +1988,7 @@ function gtFig(){
      : GT.mode === "gitt"   ? "the cell answers — and relaxes back in every gap"
      : GT.mode === "pitt"   ? "the cell answers — a spike that dies away in each step"
      : GT.mode === "gal"    ? "the cell answers — one charge and one discharge"
-     : "the cell answers — i falls away as the reactant does");
+     : "the cell answers — i changes sign with E, then decays");
   el("gtFig").innerHTML = s;
 }
 
@@ -1986,22 +2001,36 @@ function gtDraw(){
   el("gtRv").textContent = fmtT(GT.rest);
   el("gtIv").textContent = GT.cur + " mA g⁻¹";
   el("gtLv").innerHTML = sciH(L * 1e4, 2) + " µm";
-  el("gtEs").textContent = (1000 * gtEs()).toFixed(1) + " mV";
-  el("gtEt").textContent = (1000 * gtEt()).toFixed(1) + " mV";
-  el("gtIR").textContent = (1000 * gtIR()).toFixed(1) + " mV";
-  el("gtRat").textContent = (gtEs() / gtEt()).toFixed(3);
-  el("gtD").innerHTML = sciH(D, 2) + " cm² s⁻¹";
-  el("gtPen").innerHTML = sciH(pen * 1e4, 2) + " µm, " + (100 * gtZ()).toFixed(0)
-                        + " % of r";
-  el("gtDx").textContent = gtDx().toFixed(4) + " in x";
-  el("gtN").textContent = Math.round(0.66 / gtDx()) + " pulses";
+  /* every one of these is a GITT quantity. Leaving them live under
+     another protocol let a slider move numbers that protocol cannot
+     measure, so outside GITT they are blanked rather than stale  */
+  var isG = GT.mode === "gitt";
+  el("gtOut").className = "readouts" + (isG ? "" : " offduty");
+  el("gtHead").textContent = isG ? "What GITT returns"
+                                 : "What GITT returns — this protocol does not";
+  if(isG){
+    el("gtEs").textContent = (1000 * gtEs()).toFixed(1) + " mV";
+    el("gtEt").textContent = (1000 * gtEt()).toFixed(1) + " mV";
+    el("gtIR").textContent = (1000 * gtIR()).toFixed(1) + " mV";
+    el("gtRat").textContent = (gtEs() / gtEt()).toFixed(3);
+    el("gtD").innerHTML = sciH(D, 2) + " cm² s⁻¹";
+    el("gtPen").innerHTML = sciH(pen * 1e4, 2) + " µm, " + (100 * gtZ()).toFixed(0)
+                          + " % of r";
+    el("gtDx").textContent = gtDx().toFixed(4) + " in x";
+    el("gtN").textContent = Math.round(0.66 / gtDx()) + " pulses";
+  }else{
+    ["gtEs", "gtEt", "gtIR", "gtRat", "gtD", "gtPen", "gtDx", "gtN"]
+      .forEach(function(k){ el(k).innerHTML = "&mdash;"; });
+  }
   var d = el("gtVerd");
-  if(GT.mode !== "gitt"){
+  if(!isG){
     d.className = "verdict flat";
-    d.innerHTML = "<b>The numbers beside this panel are the GITT ones</b> and they stay where "
-      + "they were, because only GITT separates a quasi-equilibrium step from a transient. "
-      + "The protocol drawn above gives you capacity and coulombic efficiency honestly and "
-      + "a diffusion coefficient not at all &mdash; <b>switch back to GITT to measure one</b>.";
+    d.innerHTML = "<b>These readings are GITT's, and this is not GITT</b> &mdash; so they are "
+      + "blank rather than stale. ΔE<sub>s</sub> and ΔE<sub>τ</sub> only exist "
+      + "where a pulse is followed by a rest long enough to reach quasi-equilibrium, and there "
+      + "is no such pair here to take a ratio of. The protocol drawn above gives you capacity "
+      + "and coulombic efficiency honestly and a diffusion coefficient not at all &mdash; "
+      + "<b>switch back to GITT to measure one</b>.";
   }else if(gtZ() > 0.5){
     d.className = "verdict stop";
     d.innerHTML = "<b>√(Dτ) has reached " + (100 * gtZ()).toFixed(0) + " % of the particle "
