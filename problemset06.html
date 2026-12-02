@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="exam-lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Problem Set 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root{
+  --ground:#F1F3F2; --surface:#FFFFFF; --surface-2:#E9EDEB;
+  --ink:#14191B; --ink-2:#3E4A4D; --muted:#68767A; --line:#D6DDDA; --line-2:#C3CCC8;
+  --ox:#A85B33; --ox-soft:#F3E4DA;
+  --red-:#15618E; --red-soft:#DDE9F2;
+  --go:#2C7355; --go-soft:#DCEBE3;
+  --stop:#8A5F0C; --stop-soft:#F3E9D3;
+  --shadow:0 1px 2px rgba(20,25,27,.05),0 8px 24px -12px rgba(20,25,27,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F1315; --surface:#171C1E; --surface-2:#1F2528;
+    --ink:#E7EDEB; --ink-2:#BDC8C6; --muted:#8B999C; --line:#2A3235; --line-2:#3A4448;
+    --ox:#D08551; --ox-soft:#33231A;
+    --red-:#5AA6D4; --red-soft:#152833;
+    --go:#5DBB8D; --go-soft:#152A21;
+    --stop:#D6A33F; --stop-soft:#2B2415;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F1315; --surface:#171C1E; --surface-2:#1F2528;
+  --ink:#E7EDEB; --ink-2:#BDC8C6; --muted:#8B999C; --line:#2A3235; --line-2:#3A4448;
+  --ox:#D08551; --ox-soft:#33231A;
+  --red-:#5AA6D4; --red-soft:#152833;
+  --go:#5DBB8D; --go-soft:#152A21;
+  --stop:#D6A33F; --stop-soft:#2B2415;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+
+.masthead{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.eyebrow a{color:inherit}
+h1{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;font-size:clamp(28px,4.2vw,40px);line-height:1.12;margin:0;letter-spacing:-.015em}
+.sub{margin:10px 0 0;color:var(--ink-2);font-size:15px;max-width:62ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-top:16px}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card-h h2{font-size:15px;font-weight:600;margin:0}
+.card-h .note{font-size:12.5px;color:var(--muted)}
+.card-b{padding:18px}
+
+label.fld{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+input[type=text]{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:7px;padding:9px 10px}
+input:read-only{background:var(--surface);color:var(--muted);cursor:not-allowed}
+input:focus-visible,button:focus-visible{outline:2px solid var(--red-);outline-offset:1px}
+.startrow{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+@media(max-width:560px){.startrow{grid-template-columns:1fr}}
+
+.solid{appearance:none;background:var(--ox);border:1px solid var(--ox);color:#fff;font-family:inherit;
+  font-size:13.5px;font-weight:500;padding:10px 18px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.solid:hover{filter:brightness(1.08)}
+.solid:disabled{background:var(--line-2);border-color:var(--line-2);color:var(--muted);cursor:not-allowed;filter:none}
+.ghost{appearance:none;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink-2);
+  font-family:inherit;font-size:12.5px;padding:8px 13px;border-radius:7px;cursor:pointer}
+.ghost:hover{border-color:var(--ox);color:var(--ox)}
+
+.pnum{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:.1em}
+.ptopic{font-size:14px;font-weight:600;flex:1 1 auto}
+.stem{font-size:15px;line-height:1.7;margin:0 0 16px}
+.stem b{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--ox);font-size:14.5px}
+.answer{display:grid;grid-template-columns:minmax(120px,190px) auto auto;gap:10px;align-items:center}
+@media(max-width:560px){.answer{grid-template-columns:1fr}}
+.unit{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--muted)}
+.verdict{margin:14px 0 0;padding:11px 14px;border-radius:8px;font-size:13.5px;line-height:1.6}
+.verdict[hidden]{display:none}
+.verdict.ok{background:var(--go-soft);color:var(--go)}
+.verdict.no{background:var(--stop-soft);color:var(--stop)}
+.sol{margin:14px 0 0;border-left:2px solid var(--line-2);padding-left:14px}
+.sol[hidden]{display:none}
+.sol h3{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 10px;font-weight:500}
+.sol ol{margin:0;padding-left:20px}
+.sol li{font-size:13.5px;line-height:1.8;color:var(--ink-2);margin-bottom:6px}
+.sol code{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink)}
+.sol .final{color:var(--ox);font-weight:600}
+.done .card-h{background:var(--go-soft)}
+
+.scorebar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:16px 18px}
+.scorenum{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.scorenum small{font-size:14px;font-weight:400;color:var(--muted)}
+.vcode{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+.vcode b{color:var(--ink);font-weight:600;letter-spacing:.08em}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin:10px 0 0}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.8}
+
+/* --- section rules between Part A and Part B --- */
+.sect{margin:34px 0 0;padding:0 0 8px;border-bottom:1px solid var(--line-2);
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sect h2{font-family:"IBM Plex Serif",Georgia,serif;font-size:19px;font-weight:600;margin:0;letter-spacing:-.01em}
+.sect p{margin:0;font-size:12.5px;color:var(--muted)}
+
+/* --- multiple-choice items --- */
+.lect{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line-2);border-radius:99px;padding:2px 8px}
+.opts{display:grid;gap:8px;margin:0}
+.opt{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;
+  padding:11px 13px;font-family:inherit;font-size:13.5px;line-height:1.6;color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ox)}
+.opt:disabled{cursor:default}
+.opt .k{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);flex:0 0 auto;padding-top:1px}
+.opt.picked{border-color:var(--ink-2)}
+.opt.right{background:var(--go-soft);border-color:var(--go);color:var(--go)}
+.opt.right .k{color:var(--go)}
+.opt.wrong{background:var(--stop-soft);border-color:var(--stop);color:var(--stop)}
+.opt.wrong .k{color:var(--stop)}
+.why{margin:14px 0 0;border-left:2px solid var(--line-2);padding-left:14px;
+  font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.why[hidden]{display:none}
+.why b{color:var(--ox)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow"><a href="index.html" style="color:inherit">CH40051 Electroanalytical Chemistry</a> · Problem Set 6</p>
+    <h1>Your own problem set</h1>
+    <p class="sub">Twelve problems on Lectures 17 and 18: running a solution to the end,
+      what a battery electrode is worth, and the impedance of the interface.
+      <b>Every one of them is a figure.</b> Part A asks you to read numbers off a plot &mdash; a
+      potentiostatic decay read as a rate constant, a galvanostatic plateau read as a charge, a
+      GITT pulse read as a diffusion coefficient, two electrode curves read as the energy of the
+      pair, a Nyquist semicircle read as a double-layer capacitance, a Bode magnitude read as an
+      exchange current, a depressed arc read as a CPE exponent, and a blocking line read as a
+      capacitance per unit area &mdash; and then use them. Part B shows you a result and asks what
+      it is allowed to mean. Every figure is generated from your student ID, so no two sets are the
+      same: a number copied from anyone else will simply be wrong. This is what the final
+      examination is going to ask you to do.</p>
+  </header>
+
+  <div class="card" id="startCard">
+    <div class="card-h"><h2>Generate your set</h2><span class="note">same ID always gives the same problems</span></div>
+    <div class="card-b">
+      <div class="startrow">
+        <div>
+          <label class="fld" for="sId">Student ID</label>
+          <input type="text" id="sId" inputmode="numeric" placeholder="e.g. 20261234" autocomplete="off">
+        </div>
+        <button class="solid" id="genBtn" type="button">Generate my problems</button>
+      </div>
+      <p class="hint" id="startHint">You can close this page and come back &mdash; your work is saved in this
+        browser, and the same ID regenerates the same set.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>How this is marked</h2><span class="note">read once before you start</span></div>
+    <div class="card-b">
+      <p class="hint" style="margin-top:0">
+        <b style="color:var(--ink)">Calculations</b> allow two attempts. A wrong first attempt earns one diagnostic
+        hint; the worked solution opens after the second. <b style="color:var(--ink)">Concept questions</b> allow
+        one attempt, then the reasoning is shown &mdash; guessing costs you the mark, so think before you click.
+        Give calculations to three significant figures in the unit printed beside the box; anything within 2 % counts.
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>What you may need</h2><span class="note">nothing else is required</span></div>
+    <div class="card-b">
+      <p class="hint" style="margin-top:0">
+        F = 96 485 C mol⁻¹ &nbsp;·&nbsp; R = 8.314 J mol⁻¹ K⁻¹ &nbsp;·&nbsp; RT/F = 25.69 mV at 25 °C &nbsp;·&nbsp; ln 10 = 2.303 &nbsp;·&nbsp; ω = 2πf<br>
+        <b>Running it to the end.</b> Q = nFN &nbsp;·&nbsp; the cell constant p = mA/V, in s<sup>&minus;1</sup><br>
+        &nbsp;&nbsp;<i>fixed potential</i>: i = i&deg;e<sup>&minus;pt</sup>, f = 1 &minus; e<sup>&minus;pt</sup>,
+        t = (1/p) ln[1/(1 &minus; f)] &nbsp;·&nbsp;
+        <i>fixed current</i>: f<sub>max</sub> = 1 &minus; i/i&deg;,
+        t<sub>tr</sub> = (1/p)(i&deg;/i &minus; 1)<br>
+        <b>A battery electrode.</b> C-rate = 1/t<sub>h</sub>, so I = C-rate × Q &nbsp;·&nbsp;
+        1/Q<sub>pair</sub> = 1/Q<sub>+</sub> + 1/Q<sub>&minus;</sub> &nbsp;·&nbsp;
+        W h kg<sup>&minus;1</sup> = V × A h kg<sup>&minus;1</sup><br>
+        &nbsp;&nbsp;<i>GITT</i>: D = (4/πτ)(n<sub>m</sub>V<sub>m</sub>/A)²(ΔE<sub>s</sub>/ΔE<sub>τ</sub>)²,
+        the length being the particle radius &nbsp;·&nbsp; valid while √(Dτ) &lt; r<br>
+        <b>Impedance.</b> Z = Z&prime; + jZ&Prime; &nbsp;·&nbsp; Z<sub>C</sub> = &minus;j/(ωC) &nbsp;·&nbsp;
+        Z<sub>R</sub> = R<br>
+        &nbsp;&nbsp;<i>Randles, by eye</i>: left intercept = R<sub>s</sub> &nbsp;·&nbsp;
+        diameter = R<sub>ct</sub> &nbsp;·&nbsp; apex ω<sub>max</sub> = 1/(R<sub>ct</sub>C<sub>dl</sub>)
+        &nbsp;·&nbsp; R<sub>ct</sub> = RT/(nFi<sub>0</sub>)<br>
+        &nbsp;&nbsp;<i>CPE</i>: Z = 1/[Q(jω)<sup>n</sup>], [Q] = F s<sup>n&minus;1</sup> &nbsp;·&nbsp;
+        the centre sits below the axis by (1 &minus; n)×90° &nbsp;·&nbsp;
+        C<sub>eff</sub> = (Q R<sup>1&minus;n</sup>)<sup>1/n</sup> &nbsp;·&nbsp;
+        a real double layer is 10&ndash;100 µF cm<sup>&minus;2</sup>
+      </p>
+    </div>
+  </div>
+
+  <div id="sheet" hidden></div>
+
+  <div class="card" id="summary" hidden>
+    <div class="card-h"><h2>Submission</h2><span class="note">one button &mdash; the file is only a backup</span></div>
+    <div class="scorebar">
+      <div>
+        <div class="scorenum" id="scoreNum">&mdash;</div>
+        <div class="vcode" style="margin-top:5px" id="whoLine">&mdash;</div>
+      </div>
+      <div style="flex:1 1 300px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="solid" id="sendBtn" type="button" hidden>Submit to the course</button>
+          <button class="ghost" id="dlBtn" type="button">Download my result</button>
+        </div>
+        <p class="hint" id="dlHint" style="margin-top:8px">Answer every problem first &mdash; unanswered ones are recorded as incomplete.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    The cell constant p, the two clocks and the transition time from the Lecture 17 comparison bench ·
+    the insertion-material curves and the GITT pulse from its second tab · R<sub>s</sub>, R<sub>ct</sub>,
+    C<sub>dl</sub> and the CPE from the Lecture 18 reading bench, where the Hsu–Mansfeld conversion is the
+    one used here · every constant above is the one the lectures use<br>
+    CH40051 Electroanalytical Chemistry · Fall 2026
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var F = 96485.33;             /* C/mol                                   */
+var RG = 8.314462;            /* J/(mol K)                               */
+var E0 = 8.8541878e-12;       /* F/m                                     */
+var QE = 1.602176634e-19;     /* C                                       */
+var KB = 1.380649e-23;        /* J/K                                     */
+var NA = 6.02214076e23;       /* /mol                                    */
+var T25 = 298.15;             /* K                                       */
+var RT_F = RG * T25 / F;      /* 0.025693 V                              */
+var DEC_V = RT_F * Math.LN10; /* 0.059159 V per decade                   */
+var ER_W = 78.39;             /* water at 25 C                           */
+var ETA_W = 0.890e-3;         /* Pa s                                    */
+
+/* ---------- deterministic RNG: same student ID -> same problem set ---------- */
+function hash32(s){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h >>> 0;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function ri(r, a, b){ return a + Math.floor(r() * (b - a + 1)); }
+function rf(r, a, b, d){ var v = a + r() * (b - a); return +v.toFixed(d); }
+function pick(r, arr){ return arr[Math.floor(r() * arr.length)]; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function gcd(a,b){ while(b){ var t=b; b=a%b; a=t; } return a; }
+function lcm(a,b){ return a*b/gcd(a,b); }
+var SUPD = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴",
+            "5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function supn(e){ return String(e).split("").map(function(c){ return SUPD[c]; }).join(""); }
+/* three figures, and a power of ten written the way it is read aloud */
+function sig(x, d){
+  if (x === 0) return "0";
+  var e = Math.floor(Math.log10(Math.abs(x)));
+  if (e >= 4 || e <= -3)
+    return (+(x / Math.pow(10, e)).toPrecision(d)) + " × 10" + supn(e);
+  return (+x.toPrecision(d)).toString();
+}
+/* Fisher-Yates on a copy, reporting where a tracked index landed. */
+function shuffle(r, arr, track){
+  var a = arr.slice(), pos = track;
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(r() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+    if (pos === i) pos = j; else if (pos === j) pos = i;
+  }
+  return { list: a, at: pos };
+}
+
+/* ---------- chemistry data, Lectures 9-12 ----------
+   Transference numbers from the Lecture 8/9 tables; diffusion coefficients
+   and exchange currents from the Lecture 10 and 11 tables; metal data from
+   the Lecture 12 Evans presets. Every number a problem uses is one the
+   lectures already put on screen.                                        */
+var SALT_T = [
+ {nm:"HCl",  tp:0.821, ions:"H⁺ and Cl⁻"},
+ {nm:"KCl",  tp:0.491, ions:"K⁺ and Cl⁻"},
+ {nm:"NaCl", tp:0.396, ions:"Na⁺ and Cl⁻"},
+ {nm:"LiCl", tp:0.336, ions:"Li⁺ and Cl⁻"}
+];
+var METALS = [
+ {nm:"Fe", E0:-0.440, i0:1e-7, ba:0.060, M:55.845, z:2, rho:7.87},
+ {nm:"Zn", E0:-0.762, i0:1e-7, ba:0.040, M:65.38,  z:2, rho:7.14},
+ {nm:"Ni", E0:-0.257, i0:1e-6, ba:0.060, M:58.693, z:2, rho:8.90},
+ {nm:"Cd", E0:-0.403, i0:1e-6, ba:0.060, M:112.41, z:2, rho:8.65}
+];
+var SEC_YR = 3.15576e7;
+
+var SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function p10(x){            /* 1.0e-5 -> 10⁻⁵, 2.5e-5 -> 2.5 × 10⁻⁵ */
+  var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  var ex = String(e).split("").map(function(ch){ return SUP[ch]; }).join("");
+  return (Math.abs(m - 1) < 1e-9 ? "" : (+m.toFixed(2)) + " × ") + "10" + ex;
+}
+function mM(c){             /* a concentration in mol/L, printed where it reads best */
+  return c >= 0.01 ? (+c.toFixed(4)) + " M" : sig(c * 1000, 3) + " mM";
+}
+
+/* =====================================================================
+   DRAWING - small and local. Every figure is a schematic: the shape is a
+   recognisable voltammogram or decay, and the peak positions, peak
+   heights and slopes are placed at exactly the values the question is
+   about, so what you read off the plot is what the arithmetic wants.
+   ================================================================== */
+function FR(X0, X1, Y0, Y1, xlo, xhi, ylo, yhi){
+  return {X0:X0, X1:X1, Y0:Y0, Y1:Y1, xlo:xlo, xhi:xhi, ylo:ylo, yhi:yhi,
+    px:function(v){ return X0 + (v - xlo) / (xhi - xlo) * (X1 - X0); },
+    py:function(v){ return Y1 - (v - ylo) / (yhi - ylo) * (Y1 - Y0); }};
+}
+function LN(x1, y1, x2, y2, c, w, d){
+  return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1)
+       + '" y2="' + y2.toFixed(1) + '" stroke="' + c + '" stroke-width="' + (w || 1) + '"'
+       + (d ? ' stroke-dasharray="' + d + '"' : "") + "/>";
+}
+function TX(x, y, t, c, sz, an, wt){
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + (c || "var(--ink-2)")
+       + '" font-size="' + (sz || 10) + '"'
+       + (an ? ' text-anchor="' + an + '"' : "")
+       + (wt ? ' font-weight="' + wt + '"' : "")
+       + ' font-family="IBM Plex Mono,monospace">' + t + "</text>";
+}
+function PA(d, c, w, dash){
+  return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 2) + '"'
+       + (dash ? ' stroke-dasharray="' + dash + '"' : "") + ' stroke-linejoin="round"/>';
+}
+function CIR(x, y, r, c){
+  return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r
+       + '" fill="' + c + '"/>';
+}
+function AX(f, xlab, ylab, nx, ny, fx, fy){
+  var s = '<rect x="' + f.X0 + '" y="' + f.Y0 + '" width="' + (f.X1 - f.X0) + '" height="'
+        + (f.Y1 - f.Y0) + '" fill="var(--surface-2)" opacity="0.5" rx="4"/>', i, v;
+  for(i = 0; i <= nx; i++){
+    v = f.xlo + (f.xhi - f.xlo) * i / nx;
+    s += LN(f.px(v), f.Y0, f.px(v), f.Y1, "var(--line)", 1, "2 3");
+    /* the leftmost label, centred, would sit on top of the lowest y label
+       in the corner they share: start it at the corner instead      */
+    s += f.px(v) > f.X0 + 12
+       ? TX(f.px(v), f.Y1 + 14, fx(v), "var(--muted)", 9.5, "middle")
+       : TX(f.X0, f.Y1 + 14, fx(v), "var(--muted)", 9.5, null);
+  }
+  for(i = 0; i <= ny; i++){
+    v = f.ylo + (f.yhi - f.ylo) * i / ny;
+    s += LN(f.X0, f.py(v), f.X1, f.py(v), "var(--line)", 1, "2 3");
+    s += TX(f.X0 - 6, f.py(v) + 3.4, fy(v), "var(--muted)", 9.5, "end");
+  }
+  s += TX((f.X0 + f.X1) / 2, f.Y1 + 32, xlab, "var(--ink-2)", 11, "middle", 600);
+  s += '<text x="15" y="' + ((f.Y0 + f.Y1) / 2).toFixed(1) + '" fill="var(--ink-2)" font-size="11"'
+     + ' text-anchor="middle" font-weight="600" font-family="IBM Plex Mono,monospace"'
+     + ' transform="rotate(-90 15 ' + ((f.Y0 + f.Y1) / 2).toFixed(1) + ')">' + ylab + "</text>";
+  return s;
+}
+/* a rotated y-axis title anywhere, for a figure with two frames side by
+   side - AX always puts its own at x = 15, which only suits the left */
+function YLAB(x, f, lab){
+  var cy = ((f.Y0 + f.Y1) / 2).toFixed(1);
+  return '<text x="' + x + '" y="' + cy + '" fill="var(--ink-2)" font-size="11"'
+       + ' text-anchor="middle" font-weight="600" font-family="IBM Plex Mono,monospace"'
+       + ' transform="rotate(-90 ' + x + ' ' + cy + ')">' + lab + "</text>";
+}
+function SVG(w, h, inner, lab){
+  return '<svg viewBox="0 0 ' + w + " " + h + '" style="width:100%;height:auto;max-width:620px;'
+       + 'display:block;margin:10px 0 2px" role="img" aria-label="' + lab + '">' + inner + "</svg>";
+}
+/* a peak that rises like a wave and falls like a diffusion tail */
+function PKSHAPE(u, wid){
+  return u <= 0 ? Math.exp(-0.5 * (u / wid) * (u / wid))
+                : 1 / Math.sqrt(1 + u / (0.55 * wid));
+}
+/* one full cycle, cathodic first. E runs Ehi -> Elo -> Ehi */
+function CVPATH(f, Ehi, Elo, Epc, ipc, Epa, ipa, wid, base){
+  var d = "", i, E, y, N = 260;
+  for(i = 0; i <= N; i++){
+    E = Ehi - (Ehi - Elo) * i / N;
+    y = -ipc * PKSHAPE(Epc - E, wid) - base;
+    d += (i ? "L" : "M") + f.px(E).toFixed(1) + " " + f.py(y).toFixed(1) + " ";
+  }
+  for(i = 0; i <= N; i++){
+    E = Elo + (Ehi - Elo) * i / N;
+    y = ipa * PKSHAPE(E - Epa, wid) + base;
+    d += "L" + f.px(E).toFixed(1) + " " + f.py(y).toFixed(1) + " ";
+  }
+  return d;
+}
+
+/* =====================================================================
+   PART A - eight figures, each one a measurement you make on the plot
+   and then use. Four from Lecture 17 (running a cell to the end, and
+   what a battery electrode is worth) and four from Lecture 18 (the
+   impedance of the interface, read by eye before any fitting).
+
+   Every one of these is built backwards. The number the student has to
+   read is chosen first, as a round value that lands exactly on a
+   labelled gridline, and the chemistry is then derived from it - the
+   rate constant from the slope rather than the slope from the rate
+   constant. A figure you can only read to 20 % makes a
+   question about eyesight instead of electrochemistry.
+   ================================================================== */
+
+/* a tick label with as many decimals as it needs and no more */
+function tk(v, step){
+  var d = step >= 10 ? 0 : step >= 1 ? (Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 1)
+        : step >= 0.1 ? 2 : 3;
+  return (+v.toFixed(d)).toFixed(d);
+}
+/* a power-of-ten tick, for the log axes of a Bode plot */
+function p10t(e){ return "10" + supn(Math.round(e)); }
+/* a circular arc as an SVG path, in frame coordinates, swept from a1 to
+   a2 in radians about (cx, cy) in data units                        */
+function ARC(f, cx, cy, rad, a1, a2, n){
+  var d = "", i, a;
+  for (i = 0; i <= n; i++){
+    a = a1 + (a2 - a1) * i / n;
+    d += (i ? "L" : "M") + f.px(cx + rad * Math.cos(a)).toFixed(1) + " "
+       + f.py(cy + rad * Math.sin(a)).toFixed(1) + " ";
+  }
+  return d;
+}
+/* a two-headed measuring bar between two levels on one vertical */
+function GAP(f, x, lo, hi, lab, col){
+  var a = f.py(lo), b = f.py(hi), m = (a + b) / 2;
+  return LN(f.px(x), a, f.px(x), b, col, 1.4)
+       + LN(f.px(x) - 3.5, a - 3.5, f.px(x), a, col, 1.4)
+       + LN(f.px(x) + 3.5, a - 3.5, f.px(x), a, col, 1.4)
+       + LN(f.px(x) - 3.5, b + 3.5, f.px(x), b, col, 1.4)
+       + LN(f.px(x) + 3.5, b + 3.5, f.px(x), b, col, 1.4)
+       + TX(f.px(x) + 6, m + 3.4, lab, col, 10.5, null, 600);
+}
+
+/* ---- 1. Lecture 17: a fixed-potential decay, read as a rate ------- */
+function pDecay(r){
+  var tm = pick(r, [10, 15, 20, 25]);           /* min, on a tick      */
+  var ym = pick(r, [1.0, 1.5, 2.0, 2.5]);       /* -ln(i/i0), on a tick*/
+  var p  = ym / tm;                             /* per minute          */
+  var t999 = Math.log(1000) / p;                /* min to 99.9 %       */
+  var f = FR(76, 500, 20, 230, 0, 30, -3, 0);
+  var g = AX(f, "t / min", "ln ( i / i° )", 6, 6,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(1); });
+  var tE = Math.min(30, 3 / p), k;
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(tE).toFixed(1) + " " + f.py(-p * tE).toFixed(1), "var(--red-)", 2);
+  for (k = 1; k <= 5; k++)
+    g += CIR(f.px(tE * k / 5), f.py(-p * tE * k / 5), 3.4, "var(--ink)");
+  g += LN(f.px(tm), f.py(-ym), f.px(tm), f.Y1, "var(--ink-2)", 1.1, "4 3");
+  g += LN(f.X0, f.py(-ym), f.px(tm), f.py(-ym), "var(--ink-2)", 1.1, "4 3");
+  g += CIR(f.px(tm), f.py(-ym), 4.6, "var(--ox)");
+  g += TX(f.X0 + 10, f.Y0 + 15, "fixed potential · well stirred · i° is the current at t = 0",
+          "var(--muted)", 10, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 17", topic:"Potentiostatic decay → time to 99.9 %", unit:"minutes",
+    answer:t999, abstol:t999 * 0.08,
+    stem:"A stirred cell is held at a potential on the plateau and the current is logged. The "
+        + "current is plotted as <b>ln(i/i°)</b> against time, and one point is dropped onto both "
+        + "axes.<br>"
+        + SVG(520, 272, g, "The natural logarithm of the current divided by its initial value, "
+            + "against time: five points on a straight line through the origin, falling to the "
+            + "right, with one of them dropped onto both axes.")
+        + "<b>Read the marked point</b> and report how long this cell needs to reach "
+        + "<b>99.9 % conversion</b>, in minutes.",
+    solution:[
+      "At fixed potential the current is proportional to what is left: <code>i = i°e<sup>&minus;pt"
+        + "</sup></code>, so <code>ln(i/i°) = &minus;pt</code> and this line's slope <i>is</i> "
+        + "&minus;p.",
+      "The marked point: <code>ln(i/i°) = &minus;" + ym.toFixed(1) + "</code> at <code>t = " + tm
+        + " min</code>, so <code>p = " + ym.toFixed(1) + " / " + tm + " = " + sig(p, 3)
+        + " min<sup>&minus;1</sup></code>.",
+      "The fraction converted is <code>f = 1 &minus; e<sup>&minus;pt</sup></code>, so <code>t = "
+        + "(1/p) ln[1/(1 &minus; f)]</code>. For f = 0.999 that is <code>ln(1000)/p = 6.908 / "
+        + sig(p, 3) + "</code>.",
+      "<span class='final'>t = " + sig(t999, 3) + " minutes</span>",
+      "<b>Notice what you did not need.</b> The area, the volume, the mass-transfer coefficient "
+        + "and the concentration never appeared: they are all inside p, and the plot handed you p "
+        + "directly. That is the whole reason this experiment is run at fixed potential and logged "
+        + "on a logarithmic axis. <b>And notice how cheap the last decade is</b> &mdash; 99 % costs "
+        + "4.61/p and 99.9 % costs 6.91/p, half as much again for ten times less substrate left. "
+        + "The fixed-current run in the next problem cannot do that at any price."
+    ]
+  };
+}
+
+/* ---- 2. Lecture 17: the galvanostatic plateau, and where it ends -- */
+function pGalv(r){
+  var i0  = pick(r, [200, 250, 300, 400]);      /* mA at t = 0         */
+  var fr_ = pick(r, [0.25, 0.50, 0.75]);        /* i / i°, on a tick   */
+  var ia  = i0 * fr_;                           /* mA applied          */
+  var ttr = pick(r, [8, 12, 16]);               /* min, on a tick      */
+  var n   = pick(r, [1, 2]);
+  var Q   = ia * 1e-3 * ttr * 60;               /* C                   */
+  var N   = Q / (n * F) * 1000;                 /* mmol                */
+  var f = FR(76, 500, 20, 230, 0, 24, 0, i0);
+  var g = AX(f, "t / min", "i / mA", 6, 4,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(0); });
+  /* the transport-limited current falls as the substrate is used up   */
+  /* the dashed continuation stops short of the bottom of the frame, so
+     it does not run through the caption that sits there            */
+  var tz = ttr * 0.9 * i0 / (i0 - ia);
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(i0).toFixed(1)
+        + " L" + f.px(ttr).toFixed(1) + " " + f.py(ia).toFixed(1), "var(--muted)", 2);
+  g += PA("M" + f.px(ttr).toFixed(1) + " " + f.py(ia).toFixed(1)
+        + " L" + f.px(Math.min(24, tz)).toFixed(1) + " "
+        + f.py(Math.max(0, i0 - (i0 - ia) * Math.min(24, tz) / ttr)).toFixed(1),
+          "var(--muted)", 1.6, "5 4");
+  /* and the current you are forcing through it, until it cannot       */
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(ia).toFixed(1)
+        + " L" + f.px(ttr).toFixed(1) + " " + f.py(ia).toFixed(1), "var(--red-)", 2.4);
+  g += LN(f.px(ttr), f.py(ia), f.px(ttr), f.Y1, "var(--ink-2)", 1.1, "4 3");
+  g += CIR(f.px(ttr), f.py(ia), 4.6, "var(--ox)");
+  g += CIR(f.px(0), f.py(i0), 4.0, "var(--ink)");
+  g += TX(f.px(0.6), f.py(i0) - 8, "i° , all the cell can deliver", "var(--muted)", 10, null, 600);
+  g += TX(f.px(0.6), f.py(ia) - 8, "i , what you are forcing through it",
+          "var(--red-)", 10, null, 600);
+  /* the caption sits after the crossing when there is room for it and
+     before it when there is not                                     */
+  var rr = f.px(ttr) < f.X1 - 170;
+  g += TX(f.px(ttr) + (rr ? 6 : -6), f.Y1 - 8, "the potential runs away here",
+          "var(--muted)", 9.5, rr ? null : "end", 600);
+  return {
+    kind:"calc", lec:"Lecture 17", topic:"Galvanostatic plateau → what was converted",
+    unit:"mmol converted", answer:N, abstol:N * 0.08,
+    stem:"The same cell is run at a <b>fixed current</b> instead. The grey line is the "
+        + "transport-limited current the cell can still deliver as the substrate is consumed; the "
+        + "coloured line is the current being forced through it. The reaction takes <b>n = " + n
+        + "</b> electron" + (n > 1 ? "s" : "") + ".<br>"
+        + SVG(520, 272, g, "Two currents against time: a grey line falling from its value at t = 0, "
+            + "and a horizontal coloured line at the applied current. They meet, and the meeting "
+            + "point is marked.")
+        + "<b>Read i, i° and the time at which they meet</b>, and report how many "
+        + "<b>millimoles</b> had been converted by that moment.",
+    solution:[
+      "Read the plot: <code>i° = " + i0 + " mA</code> at t = 0, <code>i = " + ia
+        + " mA</code> held flat, meeting at <code>t<sub>tr</sub> = " + ttr + " min</code>.",
+      "Up to that moment every electron went into the reaction, so the charge is simply <code>Q = "
+        + "i t<sub>tr</sub> = " + ia + " mA × " + ttr + " min × 60 s = " + sig(Q, 3) + " C</code>.",
+      "<code>N = Q/nF = " + sig(Q, 3) + " / (" + n + " × 96485)</code>",
+      "<span class='final'>N = " + sig(N, 3) + " mmol</span>",
+      "<b>And then it stops.</b> The plateau ends when the cell can no longer supply i, which is "
+        + "when <code>i°(t)</code> has fallen to i &mdash; so the fraction converted is fixed by "
+        + "the two currents alone: <code>f<sub>max</sub> = 1 &minus; i/i° = " + ((1 - fr_) * 100)
+        + " %</code>, and <b>" + (fr_ * 100) + " % of the substrate is still in the flask</b>. "
+        + "Past t<sub>tr</sub> the potential runs away to whatever else will carry the current, "
+        + "usually the solvent. A gentler current raises that ceiling but pays for it as "
+        + "<code>f/(1 &minus; f)</code>: 99.9 % costs <code>999/p</code> here against "
+        + "<code>6.9/p</code> at fixed potential."
+    ]
+  };
+}
+
+/* ---- 3. Lecture 17: a GITT pulse, read as a diffusion coefficient - */
+function pGITT(r){
+  var tau = pick(r, [600, 900, 1200]);          /* s                   */
+  var Lum = pick(r, [1, 2, 5]);                 /* particle radius, µm */
+  var L   = Lum * 1e-4;                         /* cm                  */
+  var iR  = pick(r, [25, 50]);                  /* mV                  */
+  var dEt = pick(r, [100, 125]);                /* mV                  */
+  /* the rest must not land on the ohmic level: if it does, the two
+     dashed lines coincide and the figure reads as one height      */
+  var dEs = iR === 25 ? 50 : 25;                /* mV                  */
+  var D   = (4 / (Math.PI * tau)) * L * L * Math.pow(dEs / dEt, 2);
+  var T   = tau * 3, t1 = tau * 0.5, t2 = t1 + tau, k, t;
+  var f = FR(76, 500, 20, 230, 0, T / 60, 0, 200);
+  var g = AX(f, "t / min", "E − E(rest) / mV", 6, 8,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(0); });
+  var d = "M" + f.px(0).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(t1 / 60).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(t1 / 60).toFixed(1) + " " + f.py(iR).toFixed(1);
+  for (k = 1; k <= 40; k++){
+    t = tau * k / 40;
+    d += " L" + f.px((t1 + t) / 60).toFixed(1) + " "
+       + f.py(iR + dEt * Math.sqrt(t / tau)).toFixed(1);
+  }
+  d += " L" + f.px(t2 / 60).toFixed(1) + " " + f.py(dEt).toFixed(1);
+  for (k = 1; k <= 40; k++){
+    t = (T - t2) * k / 40;
+    d += " L" + f.px((t2 + t) / 60).toFixed(1) + " "
+       + f.py(dEs + (dEt - dEs) * Math.exp(-4.5 * t / (T - t2))).toFixed(1);
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  [0, iR, iR + dEt, dEs].forEach(function(y){
+    g += LN(f.X0, f.py(y), f.X1, f.py(y), "var(--ink-2)", 1, "4 3");
+  });
+  g += GAP(f, (t1 + tau * 0.52) / 60, iR, iR + dEt, "ΔEτ", "var(--ox)");
+  g += GAP(f, T / 60 * 0.90, 0, dEs, "ΔEs", "var(--go)");
+  g += TX(f.px(t1 / 60) + 5, f.py(iR) + 14, "iRu , gone the instant i stops",
+          "var(--muted)", 9.5, null, 600);
+  g += TX(f.px(t1 / 60) + 3, f.Y0 + 14, "current on", "var(--muted)", 9.5, null, 600);
+  g += TX(f.px(t2 / 60) + 3, f.Y0 + 14, "current off", "var(--muted)", 9.5, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 17", topic:"GITT pulse → the diffusion coefficient",
+    unit:"cm² s⁻¹", answer:D, abstol:D * 0.10,
+    stem:"One GITT pulse on a powder electrode of <b>" + Lum + " µm</b> particles. The current is "
+        + "on for <b>τ = " + tau + " s</b> and then off, and the cell is left until it stops "
+        + "moving. Potentials are drawn relative to the rest value before the pulse.<br>"
+        + SVG(520, 272, g, "Potential against time through one pulse and the rest after it: a flat "
+            + "line, an instant jump, a curve bending over as the square root of time, an instant "
+            + "fall when the current stops, and a relaxation to a new level. Two gaps are marked.")
+        + "<b>Read the two marked heights</b> and report the apparent <b>D<sub>Li</sub></b> in "
+        + "cm<sup>2</sup> s<sup>&minus;1</sup>. Give it as, for example, <code>3.5e-12</code>.",
+    solution:[
+      "Weppner and Huggins: <code>D = (4/πτ)(n<sub>m</sub>V<sub>m</sub>/A)²(ΔE<sub>s</sub>/"
+        + "ΔE<sub>τ</sub>)²</code>, and for a powder the length <code>n<sub>m</sub>V<sub>m</sub>/A"
+        + "</code> is the <b>particle radius</b>: " + Lum + " µm = " + sig(L, 2) + " cm.",
+      "Read the plot: the rest leaves <code>ΔE<sub>s</sub> = " + dEs + " mV</code>, the pulse adds "
+        + "<code>ΔE<sub>τ</sub> = " + dEt + " mV</code> on top of the ohmic jump, so <code>ΔE"
+        + "<sub>s</sub>/ΔE<sub>τ</sub> = " + (dEs / dEt).toFixed(3) + "</code>.",
+      "<code>D = (4/(π × " + tau + ")) × (" + sig(L, 2) + ")² × (" + (dEs / dEt).toFixed(3)
+        + ")²</code>",
+      "<span class='final'>D = " + sig(D, 3) + " cm² s⁻¹</span>",
+      "<b>The ohmic jump is not part of the measurement.</b> <code>iR<sub>u</sub></code> has no "
+        + "time dependence at all, and it comes back the instant the current stops; ΔE<sub>τ</sub> "
+        + "is measured from the top of that jump, not from the rest level. <b>And the ratio is the "
+        + "whole experiment</b> &mdash; change the current and both heights move by the same "
+        + "factor, so D does not move. What <i>does</i> break it is τ: this pulse drives lithium "
+        + "<code>√(Dτ) = " + sig(Math.sqrt(D * tau) * 1e4, 2) + " µm</code> into a particle of "
+        + Lum + " µm, which is " + (100 * Math.sqrt(D * tau) / L).toFixed(0) + " % of the radius. "
+        + "Once that approaches 100 % the profile is no longer semi-infinite and the answer is "
+        + "simply wrong."
+    ]
+  };
+}
+
+/* ---- 4. Lecture 17: two electrode curves, read as one cell -------- */
+function pPair(r){
+  var Qc = pick(r, [100, 150, 200]);            /* mA h /g, positive   */
+  var Qa = pick(r, [250, 300, 350]);            /* mA h /g, negative   */
+  var Ec = pick(r, [3.5, 4.0]);                 /* V vs Li             */
+  var Ea = pick(r, [0.5, 1.5]);
+  var Qp = 1 / (1 / Qa + 1 / Qc);
+  var V  = Ec - Ea;
+  var W  = V * Qp;                              /* W h /kg of the pair */
+  var f = FR(76, 500, 20, 230, 0, 400, 0, 4.5);
+  var g = AX(f, "specific capacity / mA h g⁻¹", "E vs Li/Li⁺ / V", 8, 9,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(1); });
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(Ec + 0.12).toFixed(1)
+        + " L" + f.px(Qc * 0.86).toFixed(1) + " " + f.py(Ec - 0.08).toFixed(1)
+        + " L" + f.px(Qc).toFixed(1) + " " + f.py(Ec - 0.75).toFixed(1), "var(--red-)", 2.2);
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(Ea - 0.10).toFixed(1)
+        + " L" + f.px(Qa * 0.86).toFixed(1) + " " + f.py(Ea + 0.06).toFixed(1)
+        + " L" + f.px(Qa).toFixed(1) + " " + f.py(Ea + 0.55).toFixed(1), "var(--go)", 2.2);
+  [[Qc, Ec, "var(--red-)"], [Qa, Ea, "var(--go)"]].forEach(function(q){
+    g += LN(f.px(q[0]), f.py(q[1]), f.px(q[0]), f.Y1, "var(--ink-2)", 1.1, "4 3");
+    g += LN(f.X0, f.py(q[1]), f.px(q[0]), f.py(q[1]), "var(--ink-2)", 1.1, "4 3");
+    g += CIR(f.px(q[0]), f.py(q[1]), 4.2, q[2]);
+  });
+  g += LN(f.px(40), f.py(Ea), f.px(40), f.py(Ec), "var(--ox)", 2.6);
+  g += TX(f.px(46), f.py((Ea + Ec) / 2) + 3.4, "the cell", "var(--ox)", 10.5, null, 700);
+  g += TX(f.px(Qc) - 6, f.py(Ec) - 9, "positive", "var(--red-)", 10, "end", 600);
+  g += TX(f.px(Qa) - 6, f.py(Ea) - 9, "negative", "var(--go)", 10, "end", 600);
+  return {
+    kind:"calc", lec:"Lecture 17", topic:"Two curves → the energy of the pair",
+    unit:"W h kg⁻¹ of the two actives", answer:W, abstol:W * 0.07,
+    stem:"A positive and a negative insertion material, each measured against lithium, drawn on "
+        + "one pair of axes. Each curve ends where that material runs out, and each working "
+        + "potential is dropped onto the axis.<br>"
+        + SVG(520, 272, g, "Potential against specific capacity for two insertion materials: one "
+            + "working above three volts and ending at its capacity, one working below two volts "
+            + "and ending at a larger capacity, with a vertical bar joining the two plateaux.")
+        + "<b>Read both capacities and both plateau potentials</b>, and report the specific energy "
+        + "of the pair in <b>W h kg<sup>&minus;1</sup> of the two active materials together</b>.",
+    solution:[
+      "Read the plot: positive <code>" + Qc + " mA h g<sup>&minus;1</sup> at " + Ec.toFixed(1)
+        + " V</code>, negative <code>" + Qa + " mA h g<sup>&minus;1</sup> at " + Ea.toFixed(1)
+        + " V</code>. The cell voltage is the <b>gap</b>: <code>" + Ec.toFixed(1) + " &minus; "
+        + Ea.toFixed(1) + " = " + V.toFixed(1) + " V</code>.",
+      "Per gram of the pair the two capacities add as resistors in parallel, because each gram of "
+        + "one has to be matched by its gram of the other: <code>1/Q = 1/" + Qc + " + 1/" + Qa
+        + "</code>, so <code>Q = " + sig(Qp, 3) + " mA h g<sup>&minus;1</sup></code>.",
+      "<code>W = V × Q = " + V.toFixed(1) + " × " + sig(Qp, 3) + "</code>",
+      "<span class='final'>" + sig(W, 3) + " W h kg⁻¹</span>",
+      "<b>The worse electrode wins the argument.</b> " + Qa + " beside " + Qc + " gives "
+        + sig(Qp, 3) + " &mdash; closer to the smaller number than to any average, which is why "
+        + "a spectacular negative electrode buys so much less than its own figure suggests, and "
+        + "why the cathode is where the work goes. <b>And this is still not a battery:</b> "
+        + "separator, electrolyte, current collectors, binder, tabs and can are about half the mass "
+        + "of a good cell and store nothing, so a real pack lands near " + sig(W * 0.5, 2)
+        + " W h kg<sup>&minus;1</sup>. Read a cathode table as a ranking of cathodes, never as a "
+        + "promise about a cell."
+    ]
+  };
+}
+
+/* ---- 5. Lecture 18: a Nyquist semicircle, read as a capacitance --- */
+function pNyq(r){
+  var Rs  = pick(r, [20, 40]);
+  var Rct = pick(r, [80, 100, 120, 160]);
+  var fm  = pick(r, [10, 100, 1000]);           /* Hz at the apex      */
+  var C   = 1 / (2 * Math.PI * fm * Rct);       /* F                   */
+  var cx = Rs + Rct / 2, i, a;
+  var f = FR(76, 500, 20, 230, 0, 220, 0, 100);
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 11, 5,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(0); });
+  var d = "";
+  for (i = 0; i <= 90; i++){
+    a = Math.PI * i / 90;
+    d += (i ? "L" : "M") + f.px(cx - (Rct / 2) * Math.cos(a)).toFixed(1) + " "
+       + f.py((Rct / 2) * Math.sin(a)).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  for (i = 0; i <= 10; i++){
+    a = Math.PI * (0.06 + 0.88 * i / 10);
+    g += CIR(f.px(cx - (Rct / 2) * Math.cos(a)), f.py((Rct / 2) * Math.sin(a)), 3.2, "var(--ink)");
+  }
+  g += CIR(f.px(Rs), f.py(0), 4.4, "var(--ox)");
+  g += CIR(f.px(Rs + Rct), f.py(0), 4.4, "var(--ox)");
+  g += LN(f.px(cx), f.py(Rct / 2), f.px(cx), f.Y1, "var(--ink-2)", 1.1, "4 3");
+  g += LN(f.X0, f.py(Rct / 2), f.px(cx), f.py(Rct / 2), "var(--ink-2)", 1.1, "4 3");
+  g += CIR(f.px(cx), f.py(Rct / 2), 4.6, "var(--go)");
+  g += TX(f.px(cx) + 7, f.py(Rct / 2) - 4, "apex · f = " + fm + " Hz", "var(--go)", 10.5, null, 700);
+  /* below the axis these two land on the x tick labels, so they go just
+     inside the arc instead, where it is still close to the axis   */
+  g += TX(f.px(Rs + Rct * 0.06), f.py(Rct * 0.10), "high f", "var(--muted)", 9.5, null, 600);
+  g += TX(f.px(Rs + Rct * 0.94), f.py(Rct * 0.10), "low f", "var(--muted)", 9.5, "end", 600);
+  g += TX(f.X0 + 10, f.Y0 + 15, "one semicircle · no Warburg tail in this window",
+          "var(--muted)", 10, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 18", topic:"Nyquist → the double-layer capacitance",
+    unit:"µF", answer:C * 1e6, abstol:C * 1e6 * 0.08,
+    stem:"A Randles spectrum, with both intercepts and the top of the arc marked. The frequency at "
+        + "the apex is printed beside it.<br>"
+        + SVG(520, 272, g, "A Nyquist plot: one semicircle rising from the real axis and returning "
+            + "to it, with both intercepts marked and the apex marked and labelled with its "
+            + "frequency.")
+        + "<b>Read the two intercepts</b> and report <b>C<sub>dl</sub> in µF</b>.",
+    solution:[
+      "The left intercept is the series resistance: <code>R<sub>s</sub> = " + Rs + " Ω</code>. The "
+        + "right one is <code>R<sub>s</sub> + R<sub>ct</sub> = " + (Rs + Rct) + " Ω</code>, so "
+        + "<b>R<sub>ct</sub> is the diameter</b>, <code>" + (Rs + Rct) + " &minus; " + Rs + " = "
+        + Rct + " Ω</code> &mdash; not the right-hand intercept itself.",
+      "The arc peaks where <code>ω<sub>max</sub>R<sub>ct</sub>C<sub>dl</sub> = 1</code>. Here "
+        + "<code>ω<sub>max</sub> = 2πf = 2π × " + fm + " = " + sig(2 * Math.PI * fm, 4)
+        + " s<sup>&minus;1</sup></code>.",
+      "<code>C<sub>dl</sub> = 1/(ω<sub>max</sub>R<sub>ct</sub>) = 1/(" + sig(2 * Math.PI * fm, 4)
+        + " × " + Rct + ")</code>",
+      "<span class='final'>C<sub>dl</sub> = " + sig(C * 1e6, 3) + " µF</span>",
+      "<b>Three numbers before any fitting.</b> R<sub>s</sub> is where the arc leaves the axis, "
+        + "R<sub>ct</sub> is how wide it is, and C<sub>dl</sub> comes from the top &mdash; and if "
+        + "a fitting program disagrees with what you read by eye, it is the program that is wrong. "
+        + "<b>Then check it is possible:</b> a real double layer is 10&ndash;100 µF per <i>real</i> "
+        + "cm<sup>2</sup>, so this capacitance implies about <code>" + sig(C * 1e6 / 40, 2)
+        + " cm²</code> of surface at 40 µF cm<sup>&minus;2</sup>. If the disk is 1 cm<sup>2</sup>, "
+        + "that is a roughness factor, and it should be reported as one."
+    ]
+  };
+}
+
+/* ---- 6. Lecture 18: a Bode magnitude, read as an exchange current - */
+function pBode(r){
+  var cs = pick(r, [[10, 1000], [10, 10000], [100, 10000]]);
+  var Rs = cs[0], Rtot = cs[1], Rct = Rtot - Rs;
+  var n  = pick(r, [1, 2]);
+  var A  = pick(r, [0.25, 1.0]);                /* cm2                 */
+  var i0 = RT_F / (n * Rct);                    /* A                   */
+  var j0 = i0 / A * 1000;                       /* mA /cm2             */
+  var C  = 1 / (2 * Math.PI * 10 * Rct);        /* puts the knee near 10 Hz */
+  var f = FR(76, 500, 20, 230, -2, 5, 0, 5);
+  var g = AX(f, "log ( f / Hz )", "| Z | / Ω", 7, 5,
+             function(v){ return v.toFixed(0); }, p10t);
+  var d = "", k, lf, w, re, im, Zm;
+  for (k = 0; k <= 140; k++){
+    lf = -2 + 7 * k / 140;
+    w  = 2 * Math.PI * Math.pow(10, lf);
+    re = Rs + Rct / (1 + Math.pow(w * Rct * C, 2));
+    im = -w * Rct * Rct * C / (1 + Math.pow(w * Rct * C, 2));
+    Zm = Math.log10(Math.sqrt(re * re + im * im));
+    d += (k ? "L" : "M") + f.px(lf).toFixed(1) + " " + f.py(Zm).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  [[Math.log10(Rtot), "low-frequency plateau"], [Math.log10(Rs), "high-frequency plateau"]]
+    .forEach(function(q){
+      g += LN(f.X0, f.py(q[0]), f.X1, f.py(q[0]), "var(--ink-2)", 1.1, "4 3");
+    });
+  g += CIR(f.px(-1.5), f.py(Math.log10(Rtot)), 4.6, "var(--ox)");
+  g += CIR(f.px(4.5), f.py(Math.log10(Rs)), 4.6, "var(--ox)");
+  g += TX(f.px(-1.4), f.py(Math.log10(Rtot)) - 7, "Rs + Rct",
+          "var(--ox)", 11, null, 700);
+  g += TX(f.px(4.4), f.py(Math.log10(Rs)) - 7, "Rs", "var(--ox)", 11, "end", 700);
+  g += TX(f.X0 + 10, f.Y0 + 15, "|Z| only · the phase panel is not shown",
+          "var(--muted)", 10, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 18", topic:"Bode plateaux → the exchange current density",
+    unit:"mA cm⁻²", answer:j0, abstol:Math.abs(j0) * 0.08,
+    stem:"The magnitude of the impedance of an electrode of <b>" + A + " cm<sup>2</sup></b>, "
+        + "plotted against frequency on logarithmic axes. The reaction takes <b>n = " + n
+        + "</b> electron" + (n > 1 ? "s" : "") + " and the measurement was made at <b>equilibrium, "
+        + "at 25 °C</b>.<br>"
+        + SVG(520, 272, g, "The magnitude of the impedance against frequency on logarithmic axes: a "
+            + "high plateau at low frequency, a sloping region, and a low plateau at high "
+            + "frequency, with both plateaux marked.")
+        + "<b>Read both plateaux</b> and report the <b>exchange current density j<sub>0</sub></b> "
+        + "in mA cm<sup>&minus;2</sup>.",
+    solution:[
+      "At high frequency the capacitor is a short circuit and only <code>R<sub>s</sub></code> is "
+        + "left: the low plateau, <code>" + Rs + " Ω</code>. At low frequency it is an open "
+        + "circuit and the current must go through R<sub>ct</sub>: the high plateau, <code>"
+        + Rtot + " Ω</code>.",
+      "<code>R<sub>ct</sub> = " + Rtot + " &minus; " + Rs + " = " + Rct + " Ω</code>. The sloping "
+        + "part between them is the capacitor, and it contains C<sub>dl</sub>, not R<sub>ct</sub>.",
+      "At equilibrium <code>R<sub>ct</sub> = RT/(nFi<sub>0</sub>)</code>, so <code>i<sub>0</sub> = "
+        + "RT/(nFR<sub>ct</sub>) = 0.025693 / (" + n + " × " + Rct + ") = " + sig(i0, 3)
+        + " A</code>.",
+      "<code>j<sub>0</sub> = i<sub>0</sub>/A = " + sig(i0, 3) + " / " + A + "</code>",
+      "<span class='final'>j<sub>0</sub> = " + sig(j0, 3) + " mA cm⁻²</span>",
+      "<b>Two conditions hide in that formula.</b> <code>R<sub>ct</sub> = RT/nFi<sub>0</sub></code> "
+        + "is the linearised Butler&ndash;Volmer expression <i>at η = 0</i>; away from equilibrium "
+        + "R<sub>ct</sub> falls as the overpotential rises, and the number means something else. "
+        + "And the amplitude has to be small enough for that linearisation to hold &mdash; "
+        + "<b>5 to 10 mV</b>, because the i&ndash;E curve is only straight over about RT/F. "
+        + "A spectrum taken with a 50 mV amplitude is not wrong by a little; it is averaging over "
+        + "a curve."
+    ]
+  };
+}
+
+/* ---- 7. Lecture 18: a depressed arc, read as a CPE ---------------- */
+function pCPE(r){
+  var Rs = pick(r, [20, 40]);
+  var cs = pick(r, [[100, 20], [160, 20], [160, 40], [200, 20], [200, 40]]);
+  var Rct = cs[0], dp = cs[1];                  /* the centre's depth  */
+  var Qv  = pick(r, [1e-4, 2e-4, 5e-4]);        /* F s^(n-1)           */
+  var th  = Math.atan2(dp, Rct / 2) * 180 / Math.PI;
+  var nn  = 1 - th / 90;
+  var Cef = Math.pow(Qv * Math.pow(Rct, 1 - nn), 1 / nn);
+  var cx = Rs + Rct / 2, rad = Math.sqrt(Rct * Rct / 4 + dp * dp);
+  var a1 = Math.atan2(dp, -Rct / 2), a2 = Math.atan2(dp, Rct / 2);
+  var f = FR(76, 500, 20, 290, 0, 260, -60, 120);
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 13, 9,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(0); });
+  g += LN(f.X0, f.py(0), f.X1, f.py(0), "var(--line-2)", 1.3);
+  g += PA(ARC(f, cx, -dp, rad, a1, a2, 120), "var(--red-)", 2.2);
+  var i, a;
+  for (i = 0; i <= 9; i++){
+    a = a1 + (a2 - a1) * (0.05 + 0.90 * i / 9);
+    g += CIR(f.px(cx + rad * Math.cos(a)), f.py(-dp + rad * Math.sin(a)), 3.2, "var(--ink)");
+  }
+  /* the chords that show where the centre is */
+  g += LN(f.px(Rs), f.py(0), f.px(cx), f.py(-dp), "var(--go)", 1.3, "4 3");
+  g += LN(f.px(Rs + Rct), f.py(0), f.px(cx), f.py(-dp), "var(--go)", 1.3, "4 3");
+  g += LN(f.px(cx), f.py(0), f.px(cx), f.py(-dp), "var(--go)", 1.3, "4 3");
+  g += CIR(f.px(Rs), f.py(0), 4.4, "var(--ox)");
+  g += CIR(f.px(Rs + Rct), f.py(0), 4.4, "var(--ox)");
+  g += LN(f.px(cx) - 6, f.py(-dp), f.px(cx) + 6, f.py(-dp), "var(--go)", 2);
+  g += LN(f.px(cx), f.py(-dp) - 6, f.px(cx), f.py(-dp) + 6, "var(--go)", 2);
+  g += TX(f.px(cx) + 9, f.py(-dp) + 3.4, "the centre of the arc", "var(--go)", 10.5, null, 700);
+  g += TX(f.X0 + 10, f.Y0 + 15, "the arc is a circle, and its centre is below the axis",
+          "var(--muted)", 10, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 18", topic:"Depressed arc → CPE exponent → capacitance",
+    unit:"µF", answer:Cef * 1e6, abstol:Cef * 1e6 * 0.13,
+    stem:"A real electrode, fitted with a constant-phase element rather than a capacitor. The arc "
+        + "is a circle whose centre has been pushed <b>below</b> the real axis; both intercepts "
+        + "and the centre are marked. The fit returns <b>Q = " + p10(Qv)
+        + " F s<sup>n&minus;1</sup></b>.<br>"
+        + SVG(520, 332, g, "A Nyquist plot whose arc is part of a circle with its centre below the "
+            + "real axis: both intercepts marked, the centre marked with a cross, and dashed lines "
+            + "drawn from each intercept to the centre.")
+        + "<b>Read the intercepts and the depth of the centre</b>, work out n, and report the "
+        + "effective capacitance <b>C<sub>eff</sub> in µF</b>.",
+    solution:[
+      "<code>R<sub>ct</sub> = " + (Rs + Rct) + " &minus; " + Rs + " = " + Rct + " Ω</code>, so the "
+        + "half-chord along the axis is <code>" + (Rct / 2) + " Ω</code>, and the centre sits "
+        + "<code>" + dp + " Ω</code> below it.",
+      "The depression angle is the angle that chord makes at the intercept: <code>tan θ = " + dp
+        + "/" + (Rct / 2) + " = " + (dp / (Rct / 2)).toFixed(3) + "</code>, so <code>θ = "
+        + th.toFixed(1) + "°</code>.",
+      "That angle is <code>(1 &minus; n) × 90°</code>, so <code>n = 1 &minus; " + th.toFixed(1)
+        + "/90 = " + nn.toFixed(3) + "</code>.",
+      "Hsu&ndash;Mansfeld, for a CPE in parallel with a resistance: <code>C<sub>eff</sub> = "
+        + "(Q R<sup>1&minus;n</sup>)<sup>1/n</sup> = (" + p10(Qv) + " × " + Rct + "<sup>"
+        + (1 - nn).toFixed(3) + "</sup>)<sup>" + (1 / nn).toFixed(3) + "</sup></code>",
+      "<span class='final'>C<sub>eff</sub> = " + sig(Cef * 1e6, 3) + " µF</span>",
+      "<b>Q is not a capacitance.</b> <code>Z = 1/[Q(jω)<sup>n</sup>]</code>, so <code>[Q] = F s"
+        + "<sup>n&minus;1</sup></code>, and only at n = 1 is that the farad. Reading " + p10(Qv)
+        + " off a fitting report and calling it " + sig(Qv * 1e6, 3) + " µF is the commonest slip "
+        + "in the literature &mdash; the honest answer here is " + sig(Cef * 1e6, 3) + " µF, a "
+        + "factor of " + sig(Cef / Qv, 2) + " away. <b>And a low n is a result, not a nuisance:</b> "
+        + "roughness, porosity, an uneven current distribution or a film with a gradient in it all "
+        + "give the surface a spread of time constants instead of one. An n that drifts from 0.95 "
+        + "to 0.75 over a cycling experiment is telling you the surface has changed. Report Q and n "
+        + "together, always: a Q on its own cannot be compared with anything, because its unit "
+        + "depends on the n it came with."
+    ]
+  };
+}
+
+/* ---- 8. Lecture 18: a blocking electrode, read as µF per cm2 ------ */
+function pBlock(r){
+  var Rs  = pick(r, [20, 40]);
+  var fm  = pick(r, [1, 10]);                   /* Hz at the marked pt */
+  var Zpp = pick(r, [500, 1000, 2000]);         /* -Z'' there, on a tick */
+  var A   = pick(r, [0.25, 1.0]);               /* cm2                 */
+  var C   = 1 / (2 * Math.PI * fm * Zpp);       /* F                   */
+  var Cs  = C * 1e6 / A;                        /* µF /cm2             */
+  var f = FR(76, 500, 20, 230, 0, 100, 0, 2500);
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 5, 5,
+             function(v){ return v.toFixed(0); },
+             function(v){ return v.toFixed(0); });
+  g += PA("M" + f.px(Rs).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(Rs).toFixed(1) + " " + f.py(2450).toFixed(1), "var(--red-)", 2.4);
+  var k, zz;
+  for (k = 0; k <= 7; k++){
+    zz = 2450 * k / 7;
+    g += CIR(f.px(Rs), f.py(zz), 3.2, "var(--ink)");
+  }
+  g += CIR(f.px(Rs), f.py(0), 4.4, "var(--ox)");
+  g += LN(f.X0, f.py(Zpp), f.px(Rs), f.py(Zpp), "var(--ink-2)", 1.1, "4 3");
+  g += CIR(f.px(Rs), f.py(Zpp), 4.8, "var(--go)");
+  g += TX(f.px(Rs) + 8, f.py(Zpp) + 3.4, "f = " + fm + " Hz", "var(--go)", 10.5, null, 700);
+  g += TX(f.px(Rs) + 8, f.py(0) - 7, "Rs , where the line stands",
+          "var(--ox)", 10.5, null, 700);
+  g += TX(f.px(Rs) + 8, f.py(2300), "lower f, higher up", "var(--muted)", 9.5, null, 600);
+  return {
+    kind:"calc", lec:"Lecture 18", topic:"Blocking electrode → capacitance per cm²",
+    unit:"µF cm⁻²", answer:Cs, abstol:Cs * 0.08,
+    stem:"An electrode of <b>" + A + " cm<sup>2</sup></b> in a solution with nothing in it that "
+        + "will react &mdash; no faradaic reaction is available in this window. One point on the "
+        + "line is marked with its frequency.<br>"
+        + SVG(520, 272, g, "A Nyquist plot that is a vertical line standing on the real axis, with "
+            + "its foot marked and one point on it marked and labelled with its frequency.")
+        + "<b>Read where the line stands and how high the marked point is</b>, and report the "
+        + "double-layer capacitance in <b>µF cm<sup>&minus;2</sup></b>.",
+    solution:[
+      "Nothing crosses the interface, so the circuit is <b>R<sub>s</sub> in series with "
+        + "C<sub>dl</sub></b>: <code>Z = R<sub>s</sub> &minus; j/(ωC)</code>. The real part is "
+        + "R<sub>s</sub> at <i>every</i> frequency &mdash; which is why this is a vertical line "
+        + "and not an arc.",
+      "The line stands at <code>R<sub>s</sub> = " + Rs + " Ω</code>, and at the marked point "
+        + "<code>&minus;Z&Prime; = " + Zpp + " Ω</code> with <code>f = " + fm + " Hz</code>.",
+      "<code>&minus;Z&Prime; = 1/(ωC)</code>, so <code>C = 1/(2π × " + fm + " × " + Zpp + ") = "
+        + sig(C * 1e6, 3) + " µF</code>.",
+      "<code>C/A = " + sig(C * 1e6, 3) + " / " + A + "</code>",
+      "<span class='final'>" + sig(Cs, 3) + " µF cm⁻²</span>",
+      "<b>Now ask whether that is possible.</b> A smooth metal in aqueous electrolyte gives "
+        + "<b>10 to 100 µF per real cm<sup>2</sup></b>. This one reads " + sig(Cs, 3)
+        + " µF cm<sup>&minus;2</sup> of <i>geometric</i> area, which means " + (Cs > 150
+        ? "the real surface is roughly " + sig(Cs / 40, 2) + " times the geometric area &mdash; "
+          + "a porous or roughened electrode, and the number is a roughness measurement as much as "
+          + "a capacitance"
+        : "a surface close to smooth, which is what you would hope for a polished disk")
+        + ". <b>That check is worth running on every C<sub>dl</sub> a fit returns:</b> a "
+        + "capacitance of millifarads per cm<sup>2</sup> on a polished electrode has not found a "
+        + "cell, it has found a minimum."
+    ]
+  };
+}
+
+var CALC = [pDecay, pGalv, pGITT, pPair, pNyq, pBode, pCPE, pBlock];
+
+
+
+/* ---------- state ---------- */
+/* The set's own name, written once. Every other place that needs it -
+   the seed that decides which problems a student gets, the saved-state
+   key, the assignment field the course sheet files the result under,
+   and the name of the CSV the student keeps - is derived from this
+   line. These files are made by copying the previous set, and a name
+   repeated in four places is a name that gets renamed in three. */
+var PSET  = "PS6";
+var STORE = "ch40051-" + PSET.toLowerCase() + "-v1";
+var probs = [], state = [], sid = "";
+var sId       = document.getElementById("sId"),
+    genBtn    = document.getElementById("genBtn"),
+    sheet     = document.getElementById("sheet"),
+    summary   = document.getElementById("summary"),
+    startHint = document.getElementById("startHint");
+
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify({id:sid, st:state})); } catch(e){}
+}
+function load(){
+  try {
+    var d = JSON.parse(localStorage.getItem(STORE) || "null");
+    if (d && d.id){ sId.value = d.id; return d; }
+  } catch(e){}
+  return null;
+}
+
+/* ---------- Part B: concepts ----------
+   Three per lecture, aimed at the misconceptions the concept checks
+   probe, so revising the checks is the right preparation and
+   memorising their answers is not enough. Two are drawn from each
+   lecture and the options are shuffled per student.                  */
+
+/* the two clocks: what each way of driving converts, against time */
+function FIG_CLOCK(){
+  var f = FR(66, 500, 18, 170, 0, 30, 0, 1.05), k, t;
+  var g = AX(f, "p t", "fraction converted f", 6, 5,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(1); });
+  var d = "";
+  for (k = 0; k <= 120; k++){
+    t = 7 * k / 120;
+    d += (k ? "L" : "M") + f.px(t * 30 / 7).toFixed(1) + " "
+       + f.py(1 - Math.exp(-t)).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(12).toFixed(1) + " " + f.py(0.70).toFixed(1), "var(--go)", 2.2);
+  g += PA("M" + f.px(12).toFixed(1) + " " + f.py(0.70).toFixed(1)
+        + " L" + f.px(30).toFixed(1) + " " + f.py(0.70).toFixed(1), "var(--go)", 1.6, "5 4");
+  g += LN(f.X0, f.py(0.999), f.X1, f.py(0.999), "var(--ink-2)", 1.1, "4 3");
+  g += TX(f.X1 - 4, f.py(0.999) - 5, "99.9 %", "var(--ink-2)", 9.5, "end", 600);
+  g += TX(f.px(16), f.py(0.93), "fixed potential", "var(--red-)", 10.5, null, 700);
+  g += TX(f.px(13), f.py(0.62), "fixed current · stops at 1 − i/i°", "var(--go)", 10.5, null, 700);
+  return SVG(520, 205, g, "Fraction converted against time for two ways of driving the same cell: "
+    + "one curve approaching complete conversion, one straight line stopping at a ceiling.");
+}
+
+/* a discharge curve and the differential capacity beside it */
+function FIG_DQDV(){
+  var f = FR(66, 272, 18, 170, 0, 160, 3.0, 4.2);
+  var g = AX(f, "Q / mA h g⁻¹", "E / V", 4, 4,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(1); });
+  var k, q, E;
+  var d = "";
+  for (k = 0; k <= 120; k++){
+    q = 160 * k / 120;
+    E = 4.10 - 0.55 * Math.pow(q / 160, 0.35) - 0.5 * Math.pow(q / 160, 9);
+    d += (k ? "L" : "M") + f.px(q).toFixed(1) + " " + f.py(E).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  var h = FR(316, 500, 18, 170, 3.0, 4.2, 0, 320);
+  g += AX(h, "E / V", "", 3, 4, function(v){ return v.toFixed(1); },
+          function(v){ return v.toFixed(0); });
+  g += YLAB(300, h, "dQ/dV / mA h g⁻¹ V⁻¹");
+  d = "";
+  for (k = 0; k <= 120; k++){
+    E = 3.0 + 1.2 * k / 120;
+    var y = 260 * PKSHAPE((3.80 - E) * 14, 1.0) + 60 * PKSHAPE((3.50 - E) * 14, 1.0);
+    d += (k ? "L" : "M") + h.px(E).toFixed(1) + " " + h.py(y).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--go)", 2.2);
+  g += TX(f.X0 + 8, f.Y0 + 14, "one discharge", "var(--muted)", 10, null, 600);
+  g += TX(h.X0 + 8, h.Y0 + 14, "the same data, differentiated", "var(--muted)", 10, null, 600);
+  return SVG(520, 205, g, "Two panels: a discharge curve of potential against capacity with a "
+    + "plateau, and beside it the derivative of capacity with respect to potential, which has a "
+    + "peak where the plateau was.");
+}
+
+/* the transient against the square root of time, bending away */
+function FIG_SQRTT(){
+  var f = FR(66, 500, 18, 170, 0, 32, 0, 250), k, x;
+  var g = AX(f, "√t / s^½", "E − E(rest) / mV", 4, 5,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(0); });
+  g += PA("M" + f.px(0).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(32).toFixed(1) + " " + f.py(128).toFixed(1), "var(--muted)", 1.6, "5 4");
+  var d = "";
+  for (k = 0; k <= 120; k++){
+    x = 32 * k / 120;
+    d += (k ? "L" : "M") + f.px(x).toFixed(1) + " "
+       + f.py(4 * x + 0.060 * Math.pow(Math.max(0, x - 16), 2.6)).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--red-)", 2.2);
+  g += LN(f.px(16), f.Y0, f.px(16), f.Y1, "var(--ink-2)", 1.1, "4 3");
+  g += TX(f.px(16) + 5, f.Y0 + 14, "the data leave the line here", "var(--ink-2)", 10, null, 600);
+  g += TX(f.px(3), f.py(215), "√t, as the theory assumes", "var(--muted)", 10, null, 600);
+  return SVG(520, 205, g, "The potential transient during one long pulse, plotted against the "
+    + "square root of time: straight at first, then bending upwards away from the straight line.");
+}
+
+/* the two pictures the two simplest circuits give */
+function FIG_TWOCIR(){
+  var f = FR(66, 272, 18, 170, 0, 120, 0, 420), k, a;
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 4, 3,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(0); });
+  g += PA("M" + f.px(30).toFixed(1) + " " + f.py(0).toFixed(1)
+        + " L" + f.px(30).toFixed(1) + " " + f.py(400).toFixed(1), "var(--red-)", 2.4);
+  g += CIR(f.px(30), f.py(0), 4.2, "var(--ox)");
+  g += TX(f.X0 + 8, f.Y0 + 14, "cell A", "var(--red-)", 11, null, 700);
+  var h = FR(316, 500, 18, 170, 0, 120, 0, 60);
+  g += AX(h, "Z′ / Ω", "", 4, 3, function(v){ return v.toFixed(0); },
+          function(v){ return v.toFixed(0); });
+  g += YLAB(300, h, "−Z″ / Ω");
+  var d = "";
+  for (k = 0; k <= 90; k++){
+    a = Math.PI * k / 90;
+    d += (k ? "L" : "M") + h.px(60 - 40 * Math.cos(a)).toFixed(1) + " "
+       + h.py(40 * Math.sin(a)).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--go)", 2.4);
+  g += CIR(h.px(20), h.py(0), 4.2, "var(--ox)");
+  g += CIR(h.px(100), h.py(0), 4.2, "var(--ox)");
+  g += TX(h.X0 + 8, h.Y0 + 14, "cell B", "var(--go)", 11, null, 700);
+  return SVG(520, 205, g, "Two Nyquist plots side by side: one is a vertical line standing on the "
+    + "real axis, the other is a semicircle that leaves the axis and returns to it.");
+}
+
+/* the same Q, two different n */
+function FIG_CPE2(){
+  var f = FR(66, 500, 18, 176, 0, 300, -60, 140), i, a;
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 6, 5,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(0); });
+  g += LN(f.X0, f.py(0), f.X1, f.py(0), "var(--line-2)", 1.3);
+  [[0, 200, "var(--red-)", "n = 1.00"], [45, 200, "var(--go)", "n = 0.75"]].forEach(function(q){
+    var dp = q[0], R = q[1], cx = 40 + R / 2;
+    var rad = Math.sqrt(R * R / 4 + dp * dp);
+    var a1 = Math.atan2(dp, -R / 2), a2 = Math.atan2(dp, R / 2), d = "";
+    for (i = 0; i <= 90; i++){
+      a = a1 + (a2 - a1) * i / 90;
+      d += (i ? "L" : "M") + f.px(cx + rad * Math.cos(a)).toFixed(1) + " "
+         + f.py(-dp + rad * Math.sin(a)).toFixed(1) + " ";
+    }
+    g += PA(d, q[2], 2.2);
+    g += TX(f.px(cx), f.py(rad - dp) - 7, q[3], q[2], 10.5, "middle", 700);
+  });
+  g += TX(f.X0 + 10, f.Y1 - 8, "same R, same Q — only n differs", "var(--muted)", 10, null, 600);
+  return SVG(520, 212, g, "Two Nyquist arcs between the same two intercepts: one a true "
+    + "semicircle, the other flattened with its centre pushed below the real axis.");
+}
+
+/* a spectrum, and the capacitance a fit of it returned */
+function FIG_FIT(){
+  var f = FR(66, 500, 18, 170, 0, 260, 0, 110), i, a;
+  var g = AX(f, "Z′ / Ω", "−Z″ / Ω", 6, 4,
+             function(v){ return v.toFixed(0); }, function(v){ return v.toFixed(0); });
+  var d = "";
+  for (i = 0; i <= 90; i++){
+    a = Math.PI * i / 90;
+    d += (i ? "L" : "M") + f.px(120 - 100 * Math.cos(a)).toFixed(1) + " "
+       + f.py(100 * Math.sin(a)).toFixed(1) + " ";
+  }
+  g += PA(d, "var(--muted)", 1.8, "5 4");
+  for (i = 0; i <= 12; i++){
+    a = Math.PI * (0.05 + 0.90 * i / 12);
+    g += CIR(f.px(120 - 100 * Math.cos(a)), f.py(100 * Math.sin(a)), 3.4, "var(--ink)");
+  }
+  g += TX(f.X0 + 10, f.Y0 + 14, "points: the data · dashed: the fit", "var(--muted)", 10, null, 600);
+  g += TX(f.px(130), f.py(26),
+          "the fit reports  Rs = 20 Ω ,  Rct = 200 Ω ,  Cdl = 10 mF cm⁻²", "var(--ox)", 10.5, "middle", 700);
+  g += TX(f.px(130), f.py(10), "on a polished 1 cm² disk", "var(--ox)", 10.5, "middle", 600);
+  return SVG(520, 205, g, "A Nyquist semicircle with data points and a dashed fit through them, "
+    + "annotated with the three parameters the fit returned.");
+}
+
+var CONCEPTS = {
+"Lecture 17": [
+ {q:"The same cell, driven two ways, with time measured in units of 1/p so the two can be compared at all. The fixed-current run is at i/i° = 0.30.<br>" + FIG_CLOCK() + "What does this say about reaching <b>99.9 % conversion</b>?",
+  o:["Only the fixed-potential run can reach it; at fixed current the conversion stops at 1 − i/i° whatever you do",
+     "Both can reach it, but the fixed-current run needs about 999/p against 6.9/p — roughly 145 times longer",
+     "The fixed-current run reaches it sooner, because it delivers charge at a constant rate",
+     "Neither can reach it: 99.9 % is not attainable by bulk electrolysis"],
+  a:1,
+  why:"At fixed current the ceiling is <code>f<sub>max</sub> = 1 &minus; i/i°</code>, so a <i>smaller</i> current does raise it &mdash; there is no conversion it cannot reach in principle, and no optimum current either. <b>The cost is the point.</b> Rearranging <code>t<sub>tr</sub> = (1/p)(i°/i &minus; 1)</code> with <code>i/i° = 1 &minus; f</code> gives <code>t = (1/p)·f/(1 &minus; f)</code>, which for f = 0.999 is <b>999/p</b>. At fixed potential <code>t = (1/p)ln[1/(1 &minus; f)] = 6.91/p</code>. The difference is the shape of the two clocks: an exponential pays <i>ln</i> for each extra decade, a linear ramp pays the whole thing again. <b>That is the entire argument for doing exhaustive electrolysis potentiostatically</b>, and it is why the fixed-current run is drawn stopping at 0.70 here rather than being run to the end."},
+
+ {q:"A discharge curve and the same data differentiated with respect to potential. A report calls the peak in the right-hand panel <b>“the capacitance of the electrode”</b>.<br>" + FIG_DQDV() + "What is that peak?",
+  o:["The double-layer capacitance, in farads, measured galvanostatically",
+     "The differential capacity, in mA h g⁻¹ V⁻¹ — a peak in dQ/dV is the same event as a peak in a voltammogram, and it is not a capacitance in farads",
+     "The C-rate at which the electrode was discharged",
+     "The ohmic drop, which is why it appears where the curve is steepest"],
+  a:1,
+  why:"<code>dQ/dV</code> has the units of its own axis, <b>mA h g<sup>&minus;1</sup> V<sup>&minus;1</sup></b>, and it is the <b>differential capacity</b>: the galvanostatic answer to a voltammogram. A <i>plateau</i> in E(Q) is a region where a lot of charge passes for very little change in potential, so dQ/dV is large there &mdash; <b>a peak in dQ/dV is the same event as a peak in i(E)</b>, which is why a two-phase reaction gives a sharp one and a solid solution gives a broad one. It is a capacitance in farads only for a capacitor, where dQ/dV really is constant. The symbol C is doing three jobs in this lecture &mdash; capacitance, C-rate, and capacity &mdash; and this is the collision: <b>keep Q for capacity, C for capacitance, and write the rate as C/5 or 0.2 C.</b>"},
+
+ {q:"One GITT pulse is run for much longer than usual, and the transient is plotted against √t. It is straight at first and then leaves the line.<br>" + FIG_SQRTT() + "What has happened, and what does it do to the reported D?",
+  o:["The current was unstable; the reported D is unaffected because the ratio cancels it",
+     "The ohmic drop is growing during the pulse, so the reported D comes out too large",
+     "Lithium has reached the centre of the particle, so the profile is no longer semi-infinite — ΔE<sub>τ</sub> is larger than the theory expects and the reported D comes out too small",
+     "The electrode has reached a two-phase region, so the measurement becomes exact"],
+  a:2,
+  why:"Weppner and Huggins assume a <b>semi-infinite</b> solid: lithium piles up at the surface and never reaches the far side within τ. That is what makes the transient go as √t, and it holds only while <code>√(Dτ)</code> is a small fraction of the particle radius. Run the pulse too long and the centre fills; the surface composition then has nowhere to spread to, <b>ΔE<sub>τ</sub> runs away above the √t line</b>, and since <code>D ∝ (ΔE<sub>s</sub>/ΔE<sub>τ</sub>)²</code> an inflated ΔE<sub>τ</sub> makes <b>D come out too small</b>. The fix is τ, not the current: changing i moves ΔE<sub>s</sub> and ΔE<sub>τ</sub> by the same factor and cannot help. <b>Shorten the pulse, or use a bigger particle</b>, and check √(Dτ) against r before believing any GITT number."}
+],
+"Lecture 18": [
+ {q:"Two cells measured over the same frequency range. Cell A gives a vertical line standing on the real axis; cell B gives a semicircle.<br>" + FIG_TWOCIR() + "What is the difference between them?",
+  o:["Cell A is a resistor and a capacitor in series — nothing crosses the interface, so there is no charge-transfer resistance to read; cell B has a parallel path through R<sub>ct</sub>",
+     "Cell A has a very large charge-transfer resistance and cell B a very small one",
+     "Cell A is noise: a real electrode always gives a semicircle",
+     "Cell A is a Warburg tail, which is a straight line at 45°"],
+  a:0,
+  why:"Ask what happens as <b>ω → 0</b>. If the only path is through a capacitor, the current has nowhere to go: <code>Z = R<sub>s</sub> &minus; j/(ωC)</code>, the real part stays at R<sub>s</sub> at <i>every</i> frequency, and the plot is a <b>vertical line</b> that runs off to infinity. Put a resistor in parallel with the capacitor and the current has a way across the interface: <code>Z = R<sub>s</sub> + R<sub>ct</sub>/(1 + jωR<sub>ct</sub>C)</code> traces a <b>semicircle of diameter R<sub>ct</sub></b>, which closes back onto the axis at <code>R<sub>s</sub> + R<sub>ct</sub></code>. So A is a blocking electrode &mdash; the shape itself tells you no faradaic reaction is available in that window, before any fitting. And a 45° Warburg line is neither of these: it is diffusion, and it appears as a <i>tail</i> on the low-frequency end of a semicircle, not in place of one."},
+
+ {q:"Two electrodes fitted with a constant-phase element return the <b>same Q = 2 × 10⁻⁴</b> and the same resistance, but n = 1.00 and n = 0.75. A paper quotes both as “a capacitance of 200 µF”.<br>" + FIG_CPE2() + "What is wrong with that?",
+  o:["Nothing — Q is the capacitance by definition, and n only describes the shape",
+     "Only the n = 0.75 electrode needs converting; at n = 1.00 the arc is a true semicircle so Q is correct",
+     "[Q] = F s<sup>n−1</sup>, so Q is a capacitance only at n = 1; the n = 0.75 electrode needs C<sub>eff</sub> = (Q R<sup>1−n</sup>)<sup>1/n</sup>, and the two numbers are not comparable as they stand",
+     "Both are wrong, because a CPE has no capacitance at all and the fit should be rejected"],
+  a:2,
+  why:"<code>Z = 1/[Q(jω)<sup>n</sup>]</code>, so the unit of Q is <b>F s<sup>n&minus;1</sup></b> and it changes with n. At n = 1 that is the farad and the quote is fair; at n = 0.75 it is F s<sup>&minus;0.25</sup>, which is not a capacitance of anything. The conversion for a CPE in parallel with a resistance is Hsu&ndash;Mansfeld, <code>C<sub>eff</sub> = (Q R<sup>1&minus;n</sup>)<sup>1/n</sup></code> (Brug's form, <code>Q<sup>1/n</sup>(1/R<sub>s</sub> + 1/R<sub>ct</sub>)<sup>(n&minus;1)/n</sup></code>, is used when the spread is across the surface). <b>Check the conversion by its units:</b> Q in F s<sup>n&minus;1</sup> and R in Ω = s/F give (F s<sup>n&minus;1</sup> · s<sup>1&minus;n</sup>F<sup>n&minus;1</sup>)<sup>1/n</sup> = F. If the answer does not come out in farads, it is the wrong conversion. <b>And always print Q with its n</b>: a Q on its own cannot be compared with anything."},
+
+ {q:"A spectrum from a polished 1 cm² metal disk, and the parameters a fitting program returned for it.<br>" + FIG_FIT() + "What should you do with that result?",
+  o:["Accept it: the fit passes through the data, which is the test that matters",
+     "Reject the C<sub>dl</sub>: 10 mF cm⁻² is a hundred times the physical range for a smooth surface, so either the real area is ~100× the geometric one or the fit has found a minimum rather than a cell",
+     "Accept it, but report C<sub>dl</sub> per real area instead of per geometric area",
+     "Reject the whole spectrum, since a single semicircle cannot describe a real electrode"],
+  a:1,
+  why:"A fit passing through the data proves only that the program found a minimum. <b>The physics is the test.</b> A double layer is <b>10&ndash;100 µF per real cm<sup>2</sup></b>; 10 mF cm<sup>&minus;2</sup> is a hundred times that, so either the surface is a hundred times the geometric area &mdash; impossible for a <i>polished</i> disk, entirely possible for a porous one &mdash; or the model is wrong, perhaps a CPE read as a capacitor, or two overlapping processes fitted as one. <b>Run the same check on the other two:</b> R<sub>s</sub> should match the conductivity and the geometry you know you have, and R<sub>ct</sub> should <i>fall</i> as the overpotential rises, since <code>R<sub>ct</sub> = RT/nFi<sub>0</sub></code> holds only at η = 0. A parameter that cannot be true is a result, not a rounding error: it is telling you which part of the model is wrong."}
+]
+};
+
+
+function build(id){
+  sid = id;
+  var r = mulberry32(hash32("CH40051-" + PSET + "-" + id));
+  probs = CALC.map(function(fn){ return fn(r); });
+
+  /* two concepts from each lecture, drawn by the seed and shuffled, so
+     Part A is eight problems and Part B is four. Every one of the
+     twelve carries a figure, and eight of them are a measurement made
+     on one.                                                         */
+  var LECS = ["Lecture 17", "Lecture 18"];
+  LECS.forEach(function(L){
+    var pool = CONCEPTS[L].map(function(c, i){ return {c:c, i:i}; });
+    for (var k = 0; k < 2; k++){
+      var take = pool.splice(Math.floor(r() * pool.length), 1)[0];
+      var sh = shuffle(r, take.c.o, take.c.a);
+      probs.push({
+        kind:"mcq", lec:L, topic:"Diagnose — " + L + " #" + (take.i + 1),
+        stem:take.c.q, opts:sh.list, answer:sh.at, why:take.c.why
+      });
+    }
+  });
+}
+
+
+/* ---------- rendering ---------- */
+var LETTER = ["A", "B", "C", "D", "E"];
+
+function section(title, note){
+  return '<div class="sect"><h2>' + title + '</h2><p>' + note + '</p></div>';
+}
+
+function render(){
+  sheet.hidden = false;
+  summary.hidden = false;
+  sId.readOnly = true;
+
+  var h = "";
+  probs.forEach(function(p, i){
+    if (i === 0) h += section("Part A &mdash; read it off the plot", "eight figures to read and use &middot; four from Lecture 17, four from Lecture 18 &middot; two attempts each &middot; the tolerance is as wide as reading a line off a grid, about 10 %");
+    if (i === 8) h += section("Part B &mdash; what is this result allowed to mean?", "four results to judge, each one drawn as the plot a paper would print &middot; two per lecture &middot; one attempt each &middot; the answer is in what the method assumes");
+
+    var st = state[i];
+    h += '<div class="card' + (st.solved ? " done" : "") + '">'
+       +   '<div class="card-h">'
+       +     '<span class="pnum">' + (i < 9 ? "0" : "") + (i + 1) + '</span>'
+       +     '<span class="ptopic">' + esc(p.topic) + '</span>'
+       +     '<span class="lect">' + esc(p.lec) + '</span>'
+       +   '</div>'
+       +   '<div class="card-b">'
+       +     '<p class="stem">' + p.stem + '</p>';
+
+    if (p.kind === "calc"){
+      h += '<div class="answer">'
+         +   '<input type="text" id="in' + i + '" inputmode="decimal" autocomplete="off"'
+         +     ' placeholder="your answer" value="' + esc(st.given) + '"'
+         +     (st.solved ? " readonly" : "") + '>'
+         +   '<span class="unit">' + esc(p.unit) + '</span>'
+         +   '<button class="ghost" type="button" data-check="' + i + '"'
+         +     (st.solved ? " disabled" : "") + '>Check</button>'
+         + '</div>';
+      if (st.msg) h += '<p class="verdict ' + st.msgKind + '">' + st.msg + '</p>';
+      if (st.showSol){
+        h += '<div class="sol"><h3>Worked solution</h3><ol>';
+        p.solution.forEach(function(s){ h += "<li>" + s + "</li>"; });
+        h += '</ol></div>';
+      }
+    } else {
+      h += '<div class="opts">';
+      p.opts.forEach(function(o, j){
+        var cls = "opt";
+        if (st.showSol){
+          if (j === p.answer) cls += " right";
+          else if (String(j) === String(st.given)) cls += " wrong";
+        }
+        h += '<button type="button" class="' + cls + '" data-mcq="' + i + '" data-opt="' + j + '"'
+           +   (st.showSol ? " disabled" : "") + '>'
+           +   '<span class="k">' + LETTER[j] + '</span><span>' + o + '</span></button>';
+      });
+      h += '</div>';
+      if (st.msg) h += '<p class="verdict ' + st.msgKind + '">' + st.msg + '</p>';
+      if (st.showSol) h += '<div class="why"><b>Why.</b> ' + p.why + '</div>';
+    }
+    h += '</div></div>';
+  });
+  sheet.innerHTML = h;
+
+  var solved = state.filter(function(s){ return s.solved; }).length;
+  document.getElementById("scoreNum").innerHTML = solved + ' <small>/ ' + probs.length + ' correct</small>';
+  document.getElementById("whoLine").innerHTML = esc(sid) + " &middot; verification <b>" + vcode() + "</b>";
+}
+
+/* A short code over the student ID and the exact answers this set expects, so a
+   marker can confirm a submitted file was produced by this page and not edited. */
+function vcode(){
+  var s = sid + "|";
+  probs.forEach(function(p){ s += sig(p.answer, 6) + "|"; });
+  var v = hash32(s).toString(36).toUpperCase();
+  while (v.length < 7) v = "0" + v;
+  return v.slice(0, 4) + "-" + v.slice(4);
+}
+
+/* ---------- checking ---------- */
+function check(i){
+  var el = document.getElementById("in" + i);
+  var raw = (el.value || "").trim().replace(/,/g, "").replace(/\s+/g, "");
+  var v = parseFloat(raw);
+  var st = state[i], p = probs[i];
+  if (!raw || !isFinite(v)){
+    st.msg = "Type a number. Use a decimal point, and scientific notation like <code>1.7e-2</code> if you need it.";
+    st.msgKind = "no";
+    render(); return;
+  }
+  st.tries++;
+  st.given = raw;
+  var tol = Math.max(Math.abs(p.answer) * 0.02, p.abstol || 1e-9);
+  if (Math.abs(v - p.answer) <= tol){
+    st.solved = true; st.showSol = true;
+    st.msg = "Correct. The exact value is <b>" + sig(p.answer, 4) + " " + esc(p.unit) + "</b>.";
+    st.msgKind = "ok";
+  } else if (st.tries >= 2){
+    st.showSol = true;
+    st.msg = "Not correct, and that was your second attempt &mdash; the worked solution is below. "
+           + "Read it, then try the number again.";
+    st.msgKind = "no";
+  } else {
+    var ratio = v / p.answer, nudge = "";
+    function near(x, f){ return Math.abs(ratio - x) < x * f; }
+    /* the mistakes these eight problems actually produce, in the order
+       they are worth naming                                        */
+    if (ratio < 0)
+      nudge = " Check the sign — every answer here is a positive magnitude.";
+    else if (ratio > 0.9 && ratio < 1.1)
+      nudge = " You are very close — check your rounding or significant figures.";
+    else if (near(2 * Math.PI, 0.05) || near(1 / (2 * Math.PI), 0.05))
+      nudge = " Out by 2π — an impedance wants the angular frequency. ω = 2πf, and a plot "
+            + "labelled in Hz has not done that for you.";
+    else if (near(60, 0.05) || near(1 / 60, 0.05))
+      nudge = " Out by 60 — minutes against seconds. Decide once which the whole calculation "
+            + "is in, and convert the rate constant with it.";
+    else if (near(2.303, 0.04) || near(1 / 2.303, 0.04))
+      nudge = " Out by 2.303 — that is ln against log₁₀. A decay plotted as ln(i/i°) gives you "
+            + "p directly; a decade plot gives you p/2.303.";
+    else if (near(1e6, 0.08) || near(1e-6, 0.08))
+      nudge = " Out by 10⁶ — farads against microfarads. Every capacitance on this sheet is "
+            + "asked for in µF.";
+    else if (near(1000, 0.08) || near(0.001, 0.08))
+      nudge = " Out by 1000 — look for a milli- prefix: mA against A, mF against F, or mmol "
+            + "against mol.";
+    else if (near(4, 0.05) || near(0.25, 0.05))
+      nudge = " Out by 4 — the ratio ΔE_s/ΔE<sub>τ</sub> is squared, so an error of two in the ratio is "
+            + "four in D. Check which height you read as which.";
+    else if (near(2, 0.06) || near(0.5, 0.06))
+      nudge = " Out by a factor of 2 — look for n, or for the radius where the figure gave you "
+            + "a diameter, or for R<sub>ct</sub> read as the right-hand intercept instead of the width.";
+    else if (near(10, 0.08) || near(0.1, 0.08))
+      nudge = " Out by 10 — check a prefix, or whether a decade on a logarithmic axis has gone "
+            + "astray.";
+    else if (near(100, 0.08) || near(0.01, 0.08))
+      nudge = " Out by 100 — check a percentage against a fraction, or a decade read as two.";
+    else if (ratio > 1.4 && ratio < 3.2)
+      nudge = " Too large by rather more than rounding — check whether you used the right-hand "
+            + "intercept where the question wanted the width of the arc, or the sum of two "
+            + "capacities where they add as 1/Q = 1/Q₁ + 1/Q₂.";
+    st.msg = "Not correct." + nudge + " One more attempt before the solution appears.";
+    st.msgKind = "no";
+  }
+  save(); render();
+}
+
+function choose(i, j){
+  var st = state[i], p = probs[i];
+  if (st.showSol) return;
+  st.tries = 1;
+  st.given = String(j);
+  st.showSol = true;
+  st.solved = (j === p.answer);
+  st.msg = st.solved
+    ? "Correct."
+    : "Not correct &mdash; the right option is <b>" + LETTER[p.answer] + "</b>. Concept questions get one attempt.";
+  st.msgKind = st.solved ? "ok" : "no";
+  save(); render();
+}
+
+sheet.addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-check]");
+  if (b){ check(+b.getAttribute("data-check")); return; }
+  var m = ev.target.closest("[data-mcq]");
+  if (m) choose(+m.getAttribute("data-mcq"), +m.getAttribute("data-opt"));
+});
+sheet.addEventListener("keydown", function(ev){
+  if (ev.key !== "Enter") return;
+  var m = (ev.target.id || "").match(/^in(\d+)$/);
+  if (m){ ev.preventDefault(); check(+m[1]); }
+});
+
+function start(id){
+  build(id);
+  if (!state.length || state.length !== probs.length){
+    state = probs.map(function(){
+      return {solved:false, tries:0, given:"", msg:"", msgKind:"", showSol:false};
+    });
+  }
+  save(); render();
+}
+
+genBtn.addEventListener("click", function(){
+  var id = (sId.value || "").trim();
+  if (!id){
+    startHint.innerHTML = "<b style='color:var(--stop)'>Enter your student ID first.</b> "
+                        + "It is what generates your particular problems.";
+    sId.focus(); return;
+  }
+  state = []; start(id);
+});
+sId.addEventListener("keydown", function(e){ if (e.key === "Enter") genBtn.click(); });
+
+/* ---------- the result, in one shape ----------
+   The download and the course submission carry exactly the same columns, so a
+   sheet export and a handed-in file can be marked by the same tool. */
+function result(){
+  var solved = state.filter(function(s){ return s.solved; }).length;
+  var r = {
+    assignment:PSET, student_id:sid, completed_utc:new Date().toISOString(),
+    solved:solved, total:probs.length, verification:vcode(),
+    kinds:[], topics:[], expected:[], given:[], tries:[], ok:[]
+  };
+  probs.forEach(function(p, i){
+    var g = state[i].given;
+    r.kinds.push(p.kind);
+    r.topics.push(p.topic);
+    r.expected.push(p.kind === "calc" ? sig(p.answer, 5) : LETTER[p.answer]);
+    r.given.push(p.kind === "calc" ? g : (g === "" ? "" : LETTER[+g]));
+    r.tries.push(state[i].tries);
+    r.ok.push(state[i].solved ? 1 : 0);
+  });
+  return r;
+}
+
+/* ---------- submission file ---------- */
+document.getElementById("dlBtn").addEventListener("click", function(){
+  var res = result();
+  var head = ["assignment", "student_id", "completed_utc", "solved", "total", "verification"];
+  var row  = [res.assignment, res.student_id, res.completed_utc, res.solved, res.total, res.verification];
+  probs.forEach(function(p, i){
+    head.push("q" + (i+1) + "_kind");     row.push(res.kinds[i]);
+    head.push("q" + (i+1) + "_topic");    row.push(res.topics[i]);
+    head.push("q" + (i+1) + "_expected"); row.push(res.expected[i]);
+    head.push("q" + (i+1) + "_given");    row.push(res.given[i]);
+    head.push("q" + (i+1) + "_tries");    row.push(res.tries[i]);
+    head.push("q" + (i+1) + "_solved");   row.push(res.ok[i]);
+  });
+  function cell(v){ v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  var csv = head.join(",") + "\n" + row.map(cell).join(",") + "\n";
+  try {
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "CH40051-" + PSET + "_" + sid.replace(/[^A-Za-z0-9_-]/g, "") + ".csv";
+    a.style.display = "none";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    document.getElementById("dlHint").textContent =
+      "Saved. Keep it as your backup — the submission itself is the button beside this one.";
+  } catch(e){
+    document.getElementById("dlHint").textContent =
+      "Your browser blocked the download. Screenshot this page and submit that instead.";
+  }
+});
+
+/* ---- submit straight to the course sheet ----------------------------------
+   The same endpoint the concept checks use; the assignment field is what
+   routes this row to the "Problem set" tab of the submissions sheet. Left
+   empty, the button stays hidden and only the download exists.             */
+var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxPm7WrbttFu6-gnTi__IcUPt-816GthK0eI8TPuwOZyYlcRW3RAWJlmsr791moxBc5GA/exec";
+
+var sendBtn = document.getElementById("sendBtn"),
+    dlHint  = document.getElementById("dlHint");
+if (SUBMIT_URL){
+  sendBtn.hidden = false;
+  dlHint.textContent = "Press Submit to send your result to the course. The download is a backup.";
+}
+
+sendBtn.addEventListener("click", function(){
+  if (!sid){ dlHint.textContent = "Generate your set first."; return; }
+  var payload = result();
+  sendBtn.disabled = true;
+  dlHint.textContent = "Sending\u2026";
+
+  /* text/plain keeps this a simple request, so the browser sends it without
+     a preflight the Apps Script endpoint cannot answer */
+  fetch(SUBMIT_URL, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(j){
+    if (j && j.ok){
+      sendBtn.textContent = "Submitted \u2713";
+      dlHint.textContent = "Recorded for student ID " + payload.student_id + " \u2014 "
+        + payload.solved + " of " + payload.total + " correct. You can close this page.";
+    } else {
+      var e = new Error((j && j.error) || "rejected"); e.fromServer = !!(j && j.error); throw e;
+    }
+  })
+  .catch(function(err){
+    /* a refusal the endpoint gave us is the student's to act on and resending
+       would not help; a reply we could not read is ours, so resend blind and
+       let the downloaded file stand as proof */
+    if (err && err.fromServer){
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Submit to the course";
+      dlHint.textContent = err.message;
+      return;
+    }
+    fetch(SUBMIT_URL, {method:"POST", mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)}).catch(function(){});
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Submit to the course";
+    dlHint.textContent = "Sent, but the confirmation did not come back. "
+      + "Download the file as well and keep it \u2014 it is your proof of submission.";
+  });
+});
+
+/* resume a set from a previous visit */
+var prev = load();
+if (prev){ state = prev.st || []; start(prev.id); }
+
+})();
+</script>
+</body>
+</html>
