@@ -279,6 +279,10 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 /* a slider row the selected circuit has no element for: visible, so the
    reader can see what is missing, but not reachable                   */
 .sldoff{opacity:.42;pointer-events:none}
+.animrow{display:flex;align-items:center;gap:12px}
+.animrow .ghost{flex:0 0 auto;min-width:104px}
+.aread{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;line-height:1.45}
 #cpTab th,#rdTab th{text-transform:none;letter-spacing:.02em;font-size:11px}
 .hint a{color:var(--red-);font-weight:600;text-decoration:none;
   border-bottom:1px solid var(--red-soft)}
@@ -426,10 +430,23 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 
       <div class="figs">
         <div class="card">
-          <div class="card-h"><h2>The same two sine waves, a quarter cycle apart</h2>
-            <span class="note">the <b>tinted</b> panel is what you apply, the <b>plain</b> one what
-              the cell answers with &middot; two periods, whatever the frequency</span></div>
+          <div class="card-h"><h2>One wave, two ways of drawing it</h2>
+            <span class="note">the phasors turn, the waves run &middot; both show the same
+              instant</span></div>
           <div class="card-b stack" style="gap:12px">
+            <div class="animrow">
+              <button class="ghost" id="ozPlay" type="button">&#9208; Pause</button>
+              <span class="aread" id="ozNow">&mdash;</span>
+            </div>
+            <svg id="ozPhas" viewBox="0 0 400 296" style="width:100%;height:auto" role="img"
+                 aria-label="Two vectors turning together from a common origin at the drive frequency: the potential phasor and the current phasor, ahead of it by the phase angle. A dashed line runs from each tip across to the vertical axis, where a tick marks the height of the tip. That height is the instantaneous value of the wave drawn below, so the two pictures move together."></svg>
+            <p class="hint" style="margin:0">Both vectors turn at &omega; together, so <b>the angle
+              between them never changes</b> &mdash; which is exactly why the time dependence can be
+              dropped. Follow one tip: <b>its height above the real axis is the wave below</b>, which
+              is all a sine wave is, a rotation seen edge-on. They are drawn the same length here
+              because they have <b>different units</b>; only the angle between them is physical.
+              Divide them and you get the impedance, a magnitude and an angle that do not rotate at
+              all.</p>
             <svg id="ozTime" viewBox="0 0 520 344" style="width:100%;height:auto" role="img"
                  aria-label="Two stacked panels over two periods of the applied sine wave. Above, the potential applied to the cell. Below, the current it draws, shifted along the time axis by the phase angle, which is zero for a resistor and a quarter of a cycle for a capacitor."></svg>
             <p class="hint" style="margin:0"><b class="cc">A capacitor passes most current where the
@@ -445,25 +462,19 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 
         <div class="rcol">
           <div class="card">
-            <div class="card-h"><h2>The two sines as phasors</h2>
-              <span class="note">a whole wave in a magnitude and an angle</span></div>
-            <div class="card-b stack" style="gap:12px">
-              <svg id="ozPhas" viewBox="0 0 420 320" style="width:100%;height:auto" role="img"
-                   aria-label="Two vectors from a common origin rotating together at the drive frequency: the potential phasor along the positive real axis and the current phasor ahead of it by the phase angle. The fixed angle between them is the measurement."></svg>
-              <p class="hint" style="margin:0">Both vectors turn at &omega; together, so <b>the angle
-                between them never changes</b> &mdash; which is exactly why the time dependence can be
-                dropped. They are drawn the same length here because they have <b>different
-                units</b>: only the angle between them is physical. Divide them and you get the
-                impedance, a magnitude and an angle that do not rotate at all.</p>
-            </div>
-          </div>
-
-          <div class="card">
             <div class="card-h"><h2>Where that one frequency lands</h2>
               <span class="note">both axes in units of R, so they never rescale</span></div>
             <div class="card-b stack" style="gap:12px">
+              <div class="animrow">
+                <button class="ghost" id="ozSweep" type="button">&#9654; Sweep f</button>
+                <span class="aread" id="ozSwNow">&mdash;</span>
+              </div>
+              <svg id="ozSw" viewBox="0 0 420 148" style="width:100%;height:auto" role="img"
+                   aria-label="A strip showing the drive the instrument is applying: a sine wave drawn with more cycles as the frequency rises, over a logarithmic frequency scale from one millihertz to one hundred kilohertz with a marker at the frequency now being applied. The marker walks from left to right while the dot on the plot below walks the locus."></svg>
               <svg id="ozPlane" viewBox="0 0 420 328" style="width:100%;height:auto" role="img"
                    aria-label="The complex impedance plane with the real part rightward and minus the imaginary part upward. A dashed locus shows where the element sits at every frequency and a filled dot marks the frequency currently selected, which runs along the locus as the frequency slider moves."></svg>
+              <svg id="ozCirc" viewBox="0 0 420 212" style="width:100%;height:auto" role="img"
+                   aria-label="A schematic of whichever element is selected: a single resistor, a single capacitor, the two in series one after the other, or the two in parallel as a closed rectangle between two junction dots."></svg>
               <p class="hint" style="margin:0"><b class="zz">The dot is your frequency; the dashed
                 line is every frequency.</b> A Nyquist plot is that dashed line and nothing more
                 &mdash; eight decades of the dot, with the frequency itself thrown away, which is why
@@ -620,9 +631,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 
       <div class="figs">
         <div class="card">
-          <div class="card-h"><h2>Nyquist &mdash; the shape</h2>
-            <span class="note">equal scales on both axes, or an arc is not an arc &middot; dots
-              mark the decades, high frequency on the left</span></div>
+          <div class="card-h"><h2>The shape, and the circuit that makes it</h2>
+            <span class="note">equal scales, or an arc is not an arc &middot; dots mark the decades,
+              high frequency left &middot; the same four parameters draw both</span></div>
           <div class="card-b stack" style="gap:12px">
             <svg id="nqPlot" viewBox="0 0 520 430" style="width:100%;height:auto" role="img"
                  aria-label="The complex plane, real part rightward and minus imaginary part upward, with the impedance locus of the selected equivalent circuit drawn from 100 kilohertz at the left to 1 millihertz, and a dot at each decade of frequency."></svg>
@@ -631,6 +642,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
               is left, to 1 mHz where it is an open circuit and everything slow has had time to
               happen. The decade dots are the only clue, and they bunch up where nothing is
               happening &mdash; which is the whole argument for the Bode plot beside it.</p>
+            <svg id="nqCirc" viewBox="0 0 620 212" style="width:100%;height:auto" role="img"
+                 aria-label="A schematic of the selected equivalent circuit, with the solution resistance in series at the left and the interface drawn as a parallel pair of branches: the double layer capacitance above and the charge transfer resistance, with the diffusion element in series after it where present, below."></svg>
+            <p class="hint" style="margin:0" id="nqCircNote"></p>
           </div>
         </div>
 
@@ -638,27 +652,35 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
           <div class="card-h"><h2>Bode &mdash; the frequencies</h2>
             <span class="note">the same data with the axis the Nyquist plot threw away</span></div>
           <div class="card-b stack" style="gap:12px">
-            <svg id="nqBode" viewBox="0 0 520 430" style="width:100%;height:auto" role="img"
+            <svg id="nqBode" viewBox="0 0 520 474" style="width:100%;height:auto" role="img"
                  aria-label="Two panels against a shared logarithmic frequency axis from 1 millihertz to 100 kilohertz. Above, the magnitude of the impedance on a logarithmic scale, falling in plateaux. Below, minus the phase angle in degrees, rising to a hump wherever a time constant sits."></svg>
-            <p class="hint" style="margin:0"><b>Each plateau in |Z| is a resistance; each hump in the
-              phase is a time constant.</b> That is what a Nyquist plot cannot show you: two
-              processes an order of magnitude apart in RC give <b>two humps</b> here even when their
-              arcs have already merged into one on the left. Count the humps before you decide how
-              many elements to fit &mdash; and note that a capacitive slope on log|Z| against log f
-              is <b>&minus;1</b>, so a straight stretch at any other slope is a CPE or a diffusion
-              tail, not a capacitor.</p>
+            <p class="hint" style="margin:0"><b>How to read it, in four steps.</b>
+              <b>1 &middot; Go to the right-hand end.</b> |Z| flattens at
+              <b class="ss">R<sub>s</sub></b>: at high frequency the capacitor is a short circuit and
+              only the solution is left. <b>2 &middot; Go to the left-hand end.</b> It flattens again
+              at <b>R<sub>s</sub> + &Sigma;R</b>, because the capacitor has become an open circuit
+              and the current has to cross the interface. <b>Subtract the two</b> and you have
+              R<sub>ct</sub> &mdash; the same number as the diameter of the arc, read without
+              fitting anything. <b>3 &middot; Count the humps in the phase.</b> One hump, one time
+              constant. This is what the Nyquist plot cannot show you: two processes a decade apart
+              in RC give <b>two humps</b> here even when their arcs have merged into one.
+              <b>4 &middot; Check the slope between the plateaux.</b> A capacitor gives
+              <b>&minus;1</b> on log|Z| against log f; a CPE gives <b>&minus;n</b> and a diffusion
+              tail gives <b>&minus;&frac12;</b>, so a straight stretch at any other slope is telling
+              you which element you really have.</p>
+            <p class="hint" style="margin:0"><b>And one trap worth the slide it takes.</b> The hump
+              in the phase is <b>not</b> at the apex of the arc &mdash; both are marked above, and
+              they move apart as R<sub>s</sub> grows. For R<sub>s</sub> + R<sub>ct</sub>&#8741;C<sub>dl</sub>
+              the arc apex is at <code>f = 1/(2&pi;R<sub>ct</sub>C<sub>dl</sub>)</code> while the
+              phase hump is at <code>f = &radic;[(R<sub>s</sub>+R<sub>ct</sub>)/R<sub>s</sub>] /
+              (2&pi;R<sub>ct</sub>C<sub>dl</sub>)</code>, higher by
+              <code>&radic;(1+R<sub>ct</sub>/R<sub>s</sub>)</code>. On the worked reading of the next
+              tab &mdash; 5 &Omega;, 100 &Omega;, 10 &micro;F &mdash; that is <b>159 Hz against
+              729 Hz</b>, a factor of 4.6. <b>Take C<sub>dl</sub> from the apex, never from the
+              phase hump.</b></p>
           </div>
         </div>
 
-        <div class="card wideF">
-          <div class="card-h"><h2>The circuit itself</h2>
-            <span class="note">drawn from the same four parameters the plots are</span></div>
-          <div class="card-b stack" style="gap:12px">
-            <svg id="nqCirc" viewBox="0 0 740 200" style="width:100%;height:auto" role="img"
-                 aria-label="A schematic of the selected equivalent circuit, with the solution resistance in series at the left and the interface drawn as a parallel pair of branches: the double layer capacitance above and the charge transfer resistance, with the diffusion element in series after it where present, below."></svg>
-            <p class="hint" style="margin:0" id="nqCircNote"></p>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -700,11 +722,11 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
           <div class="card-b stack" style="gap:13px">
             <div>
               <div class="slider-row"><span class="fld" style="margin:0"><span class="swatch" style="background:var(--go)"></span>R<sub>s</sub></span><span class="val" id="rdSv"></span></div>
-              <input type="range" id="rdS" min="0" max="2.5" step="0.02" value="0.7">
+              <input type="range" id="rdS" min="0" max="1.3" step="0.02" value="0.7">
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0"><span class="swatch" style="background:var(--stop)"></span>R<sub>ct</sub></span><span class="val" id="rdRv"></span></div>
-              <input type="range" id="rdR" min="0.5" max="3.5" step="0.02" value="2">
+              <input type="range" id="rdR" min="1" max="2.3" step="0.02" value="2">
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0"><span class="swatch" style="background:var(--red-)"></span>C<sub>dl</sub></span><span class="val" id="rdDv"></span></div>
@@ -712,7 +734,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0"><span class="swatch" style="background:var(--ion-k)"></span>Warburg &sigma;</span><span class="val" id="rdWv"></span></div>
-              <input type="range" id="rdW" min="0" max="3.3" step="0.02" value="1.6">
+              <input type="range" id="rdW" min="0" max="2" step="0.02" value="1.6">
             </div>
             <button class="ghost" id="rdP1" type="button">the worked example: 5 &Omega;, 100 &Omega;, 160 Hz</button>
           </div>
@@ -943,11 +965,11 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0">R<sub>s</sub></span><span class="val" id="drSv"></span></div>
-              <input type="range" id="drS" min="0" max="2" step="0.02" value="1">
+              <input type="range" id="drS" min="0" max="1.2" step="0.02" value="1">
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0">R&#8321; &middot; the fast process</span><span class="val" id="drR1v"></span></div>
-              <input type="range" id="drR1" min="0" max="2.7" step="0.02" value="1.30">
+              <input type="range" id="drR1" min="0" max="1.78" step="0.02" value="1.30">
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0">&tau;&#8321;</span><span class="val" id="drT1v"></span></div>
@@ -955,7 +977,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0">R&#8322; &middot; the slow process</span><span class="val" id="drR2v"></span></div>
-              <input type="range" id="drR2" min="0" max="2.7" step="0.02" value="1.60">
+              <input type="range" id="drR2" min="0" max="1.9" step="0.02" value="1.60">
             </div>
             <div>
               <div class="slider-row"><span class="fld" style="margin:0">&tau;&#8322;</span><span class="val" id="drT2v"></span></div>
@@ -973,6 +995,28 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
               <div class="slider-row"><span class="fld" style="margin:0">noise on each point</span><span class="val" id="drNzv"></span></div>
               <input type="range" id="drNz" min="0" max="3" step="0.05" value="0.5">
             </div>
+            <p class="hint" style="margin:0"><b>What the sliders build.</b>
+              <code>Z = R<sub>s</sub> + R&#8321;/[1+(j&omega;&tau;&#8321;)<sup>n</sup>]
+              + R&#8322;/[1+(j&omega;&tau;&#8322;)<sup>n</sup>]</code>, and
+              <code>+ &sigma;(1&minus;j)/&radic;&omega;</code> when the tail is on. Each
+              R&#8741;CPE pair is one process, and the two of them are <b>in series</b>, because
+              the current must cross both.</p>
+            <p class="hint" style="margin:0"><b>Which part of the DRT each one moves.</b>
+              <b class="rr">R is the area</b> of that process&rsquo;s peak and
+              <b class="cc">&tau; is its position</b> &mdash; so the R sliders set how much
+              resistance sits under each peak and the &tau; sliders set where it sits, at
+              f = 1/2&pi;&tau;. <b class="ss">R<sub>s</sub> has no &tau;</b>, so it never makes a
+              peak at all: the inversion returns it as the separate unknown
+              R<sub>&infin;</sub>. <b>n</b> is the shape of both arcs &mdash; at
+              <b>n = 1</b> the true distribution is a pair of <b>&delta; functions</b>, which is
+              why the dashed curve becomes two spikes and why no regularised inversion can
+              reproduce it.</p>
+            <p class="hint" style="margin:0"><b>The one to play with is
+              &tau;&#8322;/&tau;&#8321;.</b> That ratio, and nothing else, decides whether the
+              Nyquist plot shows one arc or two &mdash; it needs about <b>10&times;</b>, where
+              the inversion splits them at about <b>5&times;</b>. The noise slider rescales
+              <i>one fixed draw</i> rather than taking a fresh measurement, so the picture does
+              not jump about while you move it.</p>
           </div>
         </div>
 
@@ -1648,6 +1692,64 @@ function later(key, fn){
 /* the three one-liners this page shares with the other benches */
 function el(id){ return document.getElementById(id); }
 
+/* ---- the one clock on the page ---------------------------------------
+   Tab 1 draws a rotation and the wave it casts, and they only teach
+   anything if they move together. CLK.ph is the phase in periods, 0 to
+   2, because the time panel shows two of them; one turn of the phasor
+   is one period of the wave. Paused if the reader asked for reduced
+   motion, and never drawn while its panel is hidden.               */
+var CLK = {ph:0, on:true, last:0, drawn:0};
+if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  CLK.on = false;
+  CLK.ph = 0.17;                 /* a phase that shows the shift well */
+}
+/* the frequency sweep: 7 s from 1 mHz to 100 kHz, then round again */
+var SWP = {on:false}, RUN = false;
+function kick(){
+  if(RUN) return;
+  RUN = true; CLK.last = 0;
+  window.requestAnimationFrame(clkLoop);
+}
+function clkLoop(ts){
+  if(!CLK.on && !SWP.on){ RUN = false; return; }
+  var dt = CLK.last ? ts - CLK.last : 0;
+  CLK.last = ts;
+  if(CLK.on) CLK.ph = (CLK.ph + dt / 3000 * 2) % 2;
+  if(SWP.on && dt){
+    OZ.lf += dt / 7000 * (FHI - FLO);
+    if(OZ.lf > FHI) OZ.lf = FLO;
+    el("ozF").value = OZ.lf;
+  }
+  if(ts - CLK.drawn > 32 && !el("p-one").hidden && !document.hidden){
+    CLK.drawn = ts;
+    /* a sweep moves the frequency, so everything on the tab follows it;
+       the clock alone moves only the two pictures it drives      */
+    if(SWP.on){ ozDraw(); }
+    else { ozPhasDraw(); ozTimeDraw(); ozNowOut(); ozSwDraw(); }
+  }
+  window.requestAnimationFrame(clkLoop);
+}
+function clkStart(){
+  if(CLK.on) return;
+  CLK.on = true;
+  el("ozPlay").innerHTML = "\u23f8 Pause";
+  kick();
+}
+function swpStart(){
+  if(SWP.on) return;
+  SWP.on = true;
+  el("ozSweep").innerHTML = "\u23f8 Stop sweep";
+  kick();
+}
+function swpStop(){
+  SWP.on = false;
+  el("ozSweep").innerHTML = "\u25b6 Sweep f";
+}
+function clkStop(){
+  CLK.on = false; CLK.last = 0;
+  el("ozPlay").innerHTML = "\u25b6 Play";
+}
+
 /* a dashed locus: pth() has no dash, and half the curves on this page are
    a comparison rather than the data                                    */
 function pthd(d, col, w){
@@ -1741,6 +1843,25 @@ function apexes(zf, n){
   out.sort(function(a, b){ return b.f - a.f; });
   return out;
 }
+/* the maxima of -phi, which are NOT the apexes of the Nyquist plot.
+   For Rs + Rct||Cdl the apex is at 1/(2 pi Rct Cdl) while the hump is
+   at sqrt((Rs+Rct)/Rs) times that, so the two can be a decade apart.
+   Scanned rather than solved, because the Warburg and two-interface
+   circuits have no closed form for it.                           */
+function humps(zf, n){
+  var N = n || 1600, y = new Array(N + 1), i, out = [], st = (FHI - FLO) / N;
+  for(i = 0; i <= N; i++) y[i] = -cdeg(zf(Math.pow(10, FLO + st * i)));
+  for(i = 1; i < N; i++){
+    if(y[i] > y[i - 1] && y[i] >= y[i + 1] && y[i] > 2){
+      var dn = y[i - 1] - 2 * y[i] + y[i + 1];
+      var dx = dn === 0 ? 0 : 0.5 * (y[i - 1] - y[i + 1]) / dn;
+      out.push({f:Math.pow(10, FLO + st * (i + clamp(dx, -1, 1))), y:y[i]});
+    }
+  }
+  out.sort(function(a, b){ return b.y - a.y; });
+  return out;
+}
+
 /* a frequency, short enough for a label beside a dot */
 function fTick(f){
   if(f >= 1e3) return (f / 1e3).toPrecision(3) + " kHz";
@@ -1844,17 +1965,24 @@ function ozTimeDraw(){
     s += tx(498, 165, "φ = " + deg.toFixed(1) + "° · i leads by "
           + (deg / 360).toFixed(3) + " T", "var(--red-)", 10.5, "end", 600);
   }
+  /* the same instant as the phasors above: a line down both panels
+     and a dot riding each wave at the height the tips are at    */
+  var tp = CLK.ph;
+  s += ln(A.f.px(tp), 32, A.f.px(tp), 298, "var(--ink-2)", 1.3, null, 0.55);
+  s += cir(A.f.px(tp), A.f.py(Math.sin(2 * Math.PI * tp)), 4.4, "var(--ox)");
+  s += cir(B.f.px(tp), B.f.py(Math.sin(2 * Math.PI * tp + phi)), 4.4, "var(--red-)");
   el("ozTime").innerHTML = s;
 }
 
 function ozPhasDraw(){
-  var z = ozZ(ozFv()), phi = -cdeg(z), cX = 196, cY = 158, Rr = 112, i;
+  var z = ozZ(ozFv()), phi = -cdeg(z), cX = 158, cY = 134, Rr = 100, i;
+  var rot = CLK.ph * 360;                       /* where the pair is now */
   var s = '<circle cx="' + cX + '" cy="' + cY + '" r="' + Rr
         + '" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>';
   s += ln(cX - Rr - 18, cY, cX + Rr + 18, cY, "var(--line-2)", 1.1);
   s += ln(cX, cY - Rr - 18, cX, cY + Rr + 18, "var(--line-2)", 1.1);
   s += tx(cX + Rr + 26, cY - 16, "Re", "var(--muted)", 10);
-  s += tx(cX - 16, cY - Rr - 14, "Im", "var(--muted)", 10, "end");
+  s += tx(cX - 28, cY - Rr - 14, "Im", "var(--muted)", 10, "end");
   function vec(ang, col, lab, lw){
     var a = ang * Math.PI / 180, X = cX + Rr * Math.cos(a), Y = cY - Rr * Math.sin(a);
     var hx = cX + (Rr - 11) * Math.cos(a), hy = cY - (Rr - 11) * Math.sin(a);
@@ -1864,34 +1992,51 @@ function ozPhasDraw(){
        + (hx + px).toFixed(1) + ',' + (hy + py).toFixed(1) + ' '
        + (hx - px).toFixed(1) + ',' + (hy - py).toFixed(1) + '" fill="' + col + '"/>';
     var lx = cX + (Rr + 16) * Math.cos(a), ly = cY - (Rr + 16) * Math.sin(a);
-    t += tx(lx, ly + 4, lab, col, 12, Math.abs(Math.cos(a)) < 0.3 ? "middle"
-            : (Math.cos(a) > 0 ? "start" : "end"), 700);
+    var anc = Math.abs(Math.cos(a)) < 0.3 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
+    /* straight up is where the "Im" label lives */
+    if(Math.abs(lx - cX) < 26 && ly < cY - Rr){ lx = cX + 12; anc = "start"; }
+    t += tx(lx, ly + 4, lab, col, 12, anc, 700);
     return t;
   }
   /* the angle between them, sampled rather than drawn as an arc command */
   var d = "", rr = 54;
   for(i = 0; i <= 40; i++){
-    var a = (phi * i / 40) * Math.PI / 180;
+    var a = (rot + phi * i / 40) * Math.PI / 180;
     d += (i ? "L" : "M") + (cX + rr * Math.cos(a)).toFixed(1) + " "
        + (cY - rr * Math.sin(a)).toFixed(1) + " ";
   }
   if(Math.abs(phi) > 1.5) s += pth(d, "var(--ink-2)", 1.5);
   var close = Math.abs(phi) < 7;
-  s += vec(phi, "var(--red-)", close ? "" : "ĩ", 2.6);
-  s += vec(0, "var(--ox)", close ? "" : "Ẽ", 2.6);
+  /* the height of each tip above the real axis is the instantaneous
+     value, and that is the whole link to the wave below: a dashed
+     line across to the imaginary axis, and a tick at the height  */
+  function proj(ang, col){
+    var a = ang * Math.PI / 180, Y = cY - Rr * Math.sin(a), X = cX + Rr * Math.cos(a);
+    var t = ln(X, Y, cX, Y, col, 1.1, "3 3", 0.75);
+    t += ln(cX - 6, Y, cX + 6, Y, col, 2.4);
+    return t;
+  }
+  s += proj(rot + phi, "var(--red-)");
+  s += proj(rot, "var(--ox)");
+  s += vec(rot + phi, "var(--red-)", close ? "" : "ĩ", 2.6);
+  s += vec(rot, "var(--ox)", close ? "" : "Ẽ", 2.6);
   if(close){
-    s += tx(cX + Rr + 16, cY + 4, "Ẽ", "var(--ox)", 12, "start", 700);
-    s += tx(cX + Rr + 16, cY + 20, "ĩ", "var(--red-)", 12, "start", 700);
-    s += tx(cX + 16, cY + 30, "φ = " + Math.abs(phi).toFixed(1) + "°",
+    var ca = rot * Math.PI / 180;
+    var klx = cX + (Rr + 20) * Math.cos(ca), kly = cY - (Rr + 20) * Math.sin(ca);
+    var kanc = Math.abs(Math.cos(ca)) < 0.3 ? "middle"
+             : (Math.cos(ca) > 0 ? "start" : "end");
+    if(Math.abs(klx - cX) < 30 && kly < cY - Rr){ klx = cX + 12; kanc = "start"; }
+    s += tx(klx, kly + 4, "Ẽ, ĩ", "var(--ox)", 12, kanc, 700);
+    s += tx(cX, cY + 30, "φ = " + Math.abs(phi).toFixed(1) + "°",
             "var(--ink)", 11.5, "middle", 700);
   }else{
-    var ma = (phi / 2) * Math.PI / 180;
+    var ma = (rot + phi / 2) * Math.PI / 180;
     s += tx(cX + (rr + 13) * Math.cos(ma), cY - (rr + 13) * Math.sin(ma) + 4,
             "φ = " + Math.abs(phi).toFixed(1) + "°", "var(--ink)", 11.5, "middle", 700);
   }
   /* the rotation both of them share, in the one corner the vectors
      can never reach                                               */
-  var ax = 364, ay = 54, ar = 17, dr = "";
+  var ax = 356, ay = 36, ar = 15, dr = "";
   for(i = 0; i <= 40; i++){
     var ag = (150 + 250 * i / 40) * Math.PI / 180;
     dr += (i ? "L" : "M") + (ax + ar * Math.cos(ag)).toFixed(1) + " "
@@ -1905,13 +2050,13 @@ function ozPhasDraw(){
      + (ey - 7 * Math.sin(tg)).toFixed(1) + ' ' + (ex + qx).toFixed(1) + ','
      + (ey + qy).toFixed(1) + ' ' + (ex - qx).toFixed(1) + ',' + (ey - qy).toFixed(1)
      + '" fill="var(--muted)"/>';
-  s += tx(ax, ay + 36, "both turn at ω", "var(--muted)", 10, "middle");
-  s += tx(16, 300, OZ.el === "R" ? "a resistor: the current is always in step"
+  s += tx(ax, ay + 32, "both turn at ω", "var(--muted)", 10, "middle");
+  s += tx(14, 272, OZ.el === "R" ? "a resistor: the current is always in step"
         : OZ.el === "C" ? "a capacitor: a quarter turn ahead, at every frequency"
         : OZ.el === "RC" ? "R + C in series: 90° at low frequency, 0° at high"
         : "R ‖ C in parallel: 0° at both ends, largest in between",
         "var(--ink-2)", 10.5);
-  s += tx(16, 314, "the quotient does not rotate: |Z| = " + fmtR(cabs(z))
+  s += tx(14, 287, "the quotient does not rotate: |Z| = " + fmtR(cabs(z))
         + " at ∠ " + cdeg(z).toFixed(1) + "°", "var(--muted)", 9.5);
   el("ozPhas").innerHTML = s;
 }
@@ -1964,6 +2109,83 @@ function ozPlaneDraw(){
   el("ozPlane").innerHTML = s;
 }
 
+/* what the two dots read, which is the same number in both pictures */
+function ozNowOut(){
+  var phi = -cdeg(ozZ(ozFv())) * Math.PI / 180;
+  var e = Math.sin(2 * Math.PI * CLK.ph), c = Math.sin(2 * Math.PI * CLK.ph + phi);
+  el("ozNow").innerHTML = "\u03c9t = " + (CLK.ph * 360 % 360).toFixed(0)
+    + "\u00b0 \u00b7 E/E\u2080 = " + (e < 0 ? "" : "+") + e.toFixed(2)
+    + " \u00b7 i/i\u2080 = " + (c < 0 ? "" : "+") + c.toFixed(2);
+}
+
+/* the box the pills actually select, drawn small. capSym and boxSym
+   come from the second tab; the wires that join them to the rest of
+   the circuit have to be written out, because a symbol carries only
+   24 px of lead either side of itself.                          */
+function ozCircDraw(){
+  var R = fmtR(ozRv()), C = fmtF(ozCv()), e = OZ.el;
+  var RC = "var(--stop)", CC = "var(--red-)", y = 95, s = "";
+  if(e === "R"){
+    s += wire(26, y, 79, y) + boxSym(110, y, RC, "R", R) + wire(141, y, 394, y);
+    s += tx(26, 176, "one resistor: the same Z at every frequency", "var(--ink-2)", 10.5);
+  }else if(e === "C"){
+    s += wire(26, y, 128, y) + capSym(152, y, CC, "C", C) + wire(176, y, 394, y);
+    s += tx(26, 176, "one capacitor: Z runs to infinity as \u03c9 \u2192 0", "var(--ink-2)", 10.5);
+  }else if(e === "RC"){
+    s += wire(26, y, 79, y) + boxSym(110, y, RC, "R", R)
+       + wire(141, y, 194, y) + capSym(218, y, CC, "C", C) + wire(242, y, 394, y);
+    s += tx(26, 176, "in series: the current crosses both, so Z = Z\u1d3f + Z\u1d9c",
+            "var(--ink-2)", 10.5);
+  }else{
+    /* two junctions, and a closed rectangle between them */
+    s += wire(26, y, 130, y) + wire(290, y, 394, y);
+    s += wire(130, 40, 130, 146) + wire(290, 40, 290, 146);
+    s += wire(130, 40, 186, 40) + capSym(210, 40, CC, "C", C) + wire(234, 40, 290, 40);
+    s += wire(130, 146, 179, 146) + boxSym(210, 146, RC, "R", R) + wire(241, 146, 290, 146);
+    s += cir(130, y, 3.4, "var(--ink-2)") + cir(290, y, 3.4, "var(--ink-2)");
+    s += tx(26, 204, "in parallel: two routes for one current, 1/Z = 1/Z\u1d3f + 1/Z\u1d9c",
+            "var(--ink-2)", 10.5);
+  }
+  el("ozCirc").innerHTML = s;
+}
+
+/* The drive, as the instrument steps it. Eight decades will not go on
+   one time axis, so the wave is drawn with a number of cycles that
+   grows with log f and is labelled as the schematic it is; the
+   frequency, the period and the scale below are exact.          */
+function ozSwDraw(){
+  var lf = OZ.lf, f = ozFv(), i, X0 = 26, X1 = 394;
+  var s = rc(X0, 20, X1 - X0, 54, "var(--ox-soft)", 0.75, 4);
+  /* one to eight cycles across the strip, as f runs over its range */
+  var cyc = 1 + 7 * (lf - FLO) / (FHI - FLO), d = "";
+  for(i = 0; i <= 420; i++){
+    var u = i / 420;
+    d += (i ? "L" : "M") + (X0 + u * (X1 - X0)).toFixed(1) + " "
+       + (47 - 20 * Math.sin(2 * Math.PI * (cyc * u - CLK.ph / 2))).toFixed(1) + " ";
+  }
+  s += pth(d, "var(--ox)", 2.2);
+  s += tx(X0, 13, "the drive: 10 mV at " + fTick(f), "var(--ox)", 10, null, 700);
+  s += tx(X1, 13, "schematic \u2014 more cycles as f rises", "var(--muted)", 9, "end");
+  /* the frequency scale, which is exact */
+  var g, fy = 104;
+  s += ln(X0, fy, X1, fy, "var(--line-2)", 1.4);
+  for(g = FLO; g <= FHI + 1e-9; g++){
+    var gx = X0 + (g - FLO) / (FHI - FLO) * (X1 - X0);
+    s += ln(gx, fy - 4, gx, fy + 4, "var(--line-2)", 1.2);
+    s += tx(gx, fy + 15, "10" + supr(g), "var(--muted)", 9, "middle");
+  }
+  var mx = X0 + (lf - FLO) / (FHI - FLO) * (X1 - X0);
+  s += ln(mx, fy - 12, mx, fy + 8, "var(--red-)", 2);
+  s += cir(mx, fy - 12, 4.2, "var(--red-)");
+  s += tx(X0, 84, "low f", "var(--muted)", 9.5);
+  s += tx(X1, 84, "high f", "var(--muted)", 9.5, "end");
+  s += tx(X0, 142, "one point on the plot below is one of these, measured and recorded",
+          "var(--ink-2)", 10);
+  el("ozSw").innerHTML = s;
+  el("ozSwNow").innerHTML = "f = " + fTick(f) + " \u00b7 T = " + fmtT(1 / f)
+    + " \u00b7 " + ((lf - FLO) / (FHI - FLO) * 100).toFixed(0) + " % through the sweep";
+}
+
 function ozDraw(){
   var R = ozRv(), C = ozCv(), f0 = ozFv(), z = ozZ(f0), amp = OZ.amp * 1e-3;
   el("ozRv").textContent = fmtR(R);
@@ -1991,7 +2213,7 @@ function ozDraw(){
                  + "longer RT/nFi₀."
        : "Far outside the linear range: the cell is being driven, not probed, and the spectrum "
          + "is not an impedance at all. This is why the standard amplitude is 5–10 mV.");
-  ozTimeDraw(); ozPhasDraw(); ozPlaneDraw();
+  ozTimeDraw(); ozPhasDraw(); ozPlaneDraw(); ozCircDraw(); ozNowOut(); ozSwDraw();
 }
 
 
@@ -2132,14 +2354,51 @@ function nqBodeDraw(){
       s += tx(70, A.f.py(lT) - 5, "Rₛ + ΣR = " + fmtR(tot), "var(--stop)", 9.5, null, 600);
     }
   }
-  /* a tick under each apex, so the two plots can be read against each other */
-  var ap = apexes(nqZ), k;
+  /* a tick under each Nyquist apex, so the two plots can be read
+     against each other - and then the phase hump itself, which is
+     somewhere else entirely                                     */
+  var ap = apexes(nqZ), k, put = [];
   for(k = 0; k < Math.min(2, ap.length); k++){
-    var xf = Math.log(ap[k].f) / Math.LN10;
-    s += ln(B.f.px(xf), 272, B.f.px(xf), 392, "var(--red-)", 1.2, "3 3", 0.9);
-    s += (B.f.px(xf) > 420
-      ? tx(B.f.px(xf) - 5, 286 + k * 16, fTick(ap[k].f), "var(--red-)", 9.5, "end", 600)
-      : tx(B.f.px(xf) + 5, 286 + k * 16, fTick(ap[k].f), "var(--red-)", 9.5, null, 600));
+    var xf = Math.log(ap[k].f) / Math.LN10, apx = B.f.px(xf), apy = 286 + k * 16;
+    s += ln(apx, 272, apx, 392, "var(--ink-2)", 1.2, "3 3", 0.75);
+    s += (apx > 420
+      ? tx(apx - 5, apy, "apex " + fTick(ap[k].f), "var(--ink-2)", 9.5, "end", 600)
+      : tx(apx + 5, apy, "apex " + fTick(ap[k].f), "var(--ink-2)", 9.5, null, 600));
+    put.push([apx + (apx > 420 ? -40 : 40), apy]);
+  }
+  /* the hump label goes where it clears the apex labels: a tall hump
+     is clamped to the top of the panel, which is where they live  */
+  var hm = humps(nqZ), hx;
+  for(k = 0; k < Math.min(2, hm.length); k++){
+    hx = Math.log(hm[k].f) / Math.LN10;
+    var hpx = B.f.px(hx), hpy = B.f.py(clamp(hm[k].y, 0, 90));
+    s += ring(hpx, hpy, 5, "var(--red-)", 2);
+    var lx = clamp(hpx, 100, 468), ly = 0, j, free = false;
+    [-11, 18, -26, 33, 48].forEach(function(dy){
+      if(free) return;
+      var yy = clamp(hpy + dy, 282, 388), ok = true;
+      for(j = 0; j < put.length; j++){
+        if(Math.abs(lx - put[j][0]) < 78 && Math.abs(yy - put[j][1]) < 13) ok = false;
+      }
+      if(ok){ ly = yy; free = true; }
+    });
+    if(!free) continue;
+    put.push([lx, ly]);
+    s += tx(lx, ly, fTick(hm[k].f) + ", " + hm[k].y.toFixed(0) + "\u00b0",
+            "var(--red-)", 10, "middle", 700);
+  }
+  if(ap.length && hm.length){
+    var rat = hm[0].f / ap[0].f;
+    if(rat > 1.25 || rat < 0.8){
+      s += tx(66, 446, "hump " + fTick(hm[0].f) + " \u00b7 arc apex " + fTick(ap[0].f)
+            + " \u2014 " + (rat > 1 ? rat : 1 / rat).toFixed(1) + "\u00d7 apart",
+            "var(--stop)", 10.5, null, 600);
+      s += tx(66, 462, "take C\u1d48\u02e1 from the apex, not from the hump",
+              "var(--muted)", 10);
+    }else{
+      s += tx(66, 446, "hump and apex nearly coincide: R\u209b is small beside R\u1d9c\u1d57",
+              "var(--muted)", 10.5, null, 600);
+    }
   }
   el("nqBode").innerHTML = s;
 }
@@ -2150,15 +2409,15 @@ function capSym(x, y, col, lab, val){
   var s = wire(x - 24, y, x - 5, y) + wire(x + 5, y, x + 24, y);
   s += ln(x - 5, y - 14, x - 5, y + 14, col, 2.6);
   s += ln(x + 5, y - 14, x + 5, y + 14, col, 2.6);
-  s += tx(x, y - 22, lab, col, 11, "middle", 700);
-  s += tx(x, y + 34, val, col, 10, "middle");
+  s += tx(x, y - 23, lab, col, 14, "middle", 700);
+  s += tx(x, y + 36, val, col, 13, "middle");
   return s;
 }
 function boxSym(x, y, col, lab, val, w){
   w = w || 62;
   var s = rcs(x - w / 2, y - 12, w, 24, "var(--surface)", col, 1.8, 3);
-  s += tx(x, y + 4, lab, col, 11, "middle", 700);
-  s += tx(x, y + 34, val, col, 10, "middle");
+  s += tx(x, y + 5, lab, col, 14, "middle", 700);
+  s += tx(x, y + 36, val, col, 13, "middle");
   return s;
 }
 /* one parallel pair: the double layer above, the faradaic branch below */
@@ -2166,6 +2425,11 @@ function pBlock(x0, capLab, capVal, capCol, lower){
   var wid = lower.length > 1 ? 266 : 182, i;
   var s = wire(x0, 52, x0, 128) + wire(x0 + wid, 52, x0 + wid, 128);
   s += cir(x0, 90, 3, "var(--ink-2)") + cir(x0 + wid, 90, 3, "var(--ink-2)");
+  /* capSym only carries 24 px of lead either side of its plates, so the
+     top branch has to be joined to the two rails or the capacitor
+     hangs in the air                                              */
+  s += wire(x0, 52, x0 + wid / 2 - 24, 52)
+     + wire(x0 + wid / 2 + 24, 52, x0 + wid, 52);
   s += capSym(x0 + wid / 2, 52, capCol, capLab, capVal);
   if(lower.length === 1){
     s += wire(x0, 128, x0 + wid / 2 - 31, 128) + wire(x0 + wid / 2 + 31, 128, x0 + wid, 128);
@@ -2182,11 +2446,12 @@ function pBlock(x0, capLab, capVal, capCol, lower){
 
 function nqCircDraw(){
   var s = wire(20, 90, 54, 90) + boxSym(86, 90, "var(--go)", "Rₛ", fmtR(nqRs()))
-        + wire(118, 90, 160, 90);
-  var x = 160, note;
+        + wire(118, 90, 136, 90);
+  var x = 136, note;
   if(NQ.c === "blk"){
-    s += capSym(236, 90, "var(--red-)", "Cᵈˡ", fmtF(nqCd()));
-    x = 260;
+    s += wire(136, 90, 188, 90);        /* up to the capacitor's lead */
+    s += capSym(212, 90, "var(--red-)", "Cᵈˡ", fmtF(nqCd()));
+    x = 236;
     note = "<b>A capacitor in series blocks the direct current altogether.</b> There is no "
       + "resistor anywhere in parallel with it, so at low frequency the impedance has nowhere to "
       + "go but up — which is exactly what the vertical line says. This is an ideally "
@@ -2224,11 +2489,11 @@ function nqCircDraw(){
       + "invisible — which is why a full-cell spectrum cannot be assigned to an electrode "
       + "without a reference.";
   }
-  s += wire(x, 90, 720, 90);
-  s += tx(20, 16, "high frequency sees the capacitors as short circuits; low frequency sees them "
-        + "as breaks in the wire", "var(--muted)", 10);
-  s += tx(20, 190, "series: Z₁ + Z₂ · parallel: (1/Z₁ + 1/Z₂)⁻¹",
-          "var(--muted)", 10);
+  s += wire(x, 90, 600, 90);
+  s += tx(20, 180, "series: Z₁ + Z₂ · parallel: (1/Z₁ + 1/Z₂)⁻¹",
+          "var(--muted)", 11.5);
+  s += tx(20, 198, "high f: the capacitors are short circuits · low f: breaks in the wire",
+          "var(--muted)", 11.5);
   el("nqCirc").innerHTML = s;
   el("nqCircNote").innerHTML = note;
 }
@@ -2321,7 +2586,10 @@ function rdZ(f){
 
 function rdPlotDraw(){
   var X0 = 66, X1 = 494, Y0 = 52, W = X1 - X0, H = 300, Y1 = Y0 + H, g, i;
-  var XR = nice((rdRs() + rdRct()) * 1.30), YR = XR * H / W, step = nice(XR / 5);
+  /* fixed, so that moving a slider moves the arc instead of moving the
+     axis underneath it. 220 ohm covers R_s + R_ct at both ends of the
+     two sliders, and the scales stay equal.                       */
+  var XR = 220, YR = XR * H / W, step = 50;
   var f = fr(X0, X1, Y0, Y1, 0, XR, 0, YR);
   var s = rc(X0, Y0, W, H, "var(--surface-2)", 0.5, 4);
   for(g = step; g <= XR + 1e-9; g += step){
@@ -2934,12 +3202,10 @@ function drCompute(){
 /* ---- figure 1: what the instrument measured ------------------------- */
 function drNyDraw(){
   var C = DRC, X0 = 62, X1 = 502, Y0 = 44, W = X1 - X0, H = 300, Y1 = Y0 + H;
-  var i, g, z, mx = 0;
-  for(i = 0; i <= 600; i++){
-    z = dZ(Math.pow(10, FLO + (FHI - FLO) * i / 600));
-    if(isFinite(z.r) && z.r > mx) mx = z.r;
-  }
-  var XR = nice(mx * 1.1), YR = XR * H / W, step = nice(XR / 5);
+  var i, g, z;
+  /* fixed: the whole point of the tab is that two arcs merge, and an
+     axis that rescales with R hides the merging                   */
+  var XR = 160, YR = XR * H / W, step = 40;
   var f = fr(X0, X1, Y0, Y1, 0, XR, 0, YR);
   var s = rc(X0, Y0, W, H, "var(--surface-2)", 0.5, 4);
   for(g = step; g <= XR + 1e-9; g += step){
@@ -3011,7 +3277,10 @@ function drGDraw(){
       if(dGsum(t) > top) top = dGsum(t);
     }
   }
-  var YR = nice(Math.max(top, 1) * 1.22);
+  /* fixed, so that lambda visibly flattens the peak instead of the
+     axis flattening with it. A peak taller than the frame is the
+     honest picture of a lambda too small, and is said so below.  */
+  var YR = 80, clipped = top > YR;
   var f = fr(X0, X1, Y0, Y1, -6, 2.3, 0, YR);
   s = rc(X0, Y0, X1 - X0, Y1 - Y0, "var(--surface-2)", 0.5, 4);
   for(g = -6; g <= 2.3; g++){
@@ -3091,27 +3360,29 @@ function drGDraw(){
         : C.pk.length === 2 ? "two peaks — " + namer
         : C.pk.length + " peaks · the two largest: " + namer,
         C.pk.length === 2 ? "var(--go)" : "var(--stop)", 10.5, null, 600);
-  s += tx(X0, Y1 + 68, C.pk.length > 2
+  s += tx(X0, Y1 + 68, clipped
+        ? "the peak runs off the top of the frame: γ reaches " + fmtR(top)
+          + ", which is λ set too small for this basis"
+        : C.pk.length > 2
         ? "more peaks than processes: at least one of them is λ's, not the cell's"
         : "dashed verticals: the edges of the window 1 mHz–100 kHz can speak about",
-        C.pk.length > 2 ? "var(--stop)" : "var(--muted)", 10);
+        (clipped || C.pk.length > 2) ? "var(--stop)" : "var(--muted)", 10);
   el("drG").innerHTML = s;
 }
 
 /* ---- figure 3: the L-curve ----------------------------------------- */
 function drLDraw(){
   var C = DRC, X0 = 66, X1 = 502, Y0 = 40, Y1 = 292;
-  var i, g, lo = 9e9, hi = -9e9, glo = 9e9, ghi = -9e9;
+  var i, g;
   var cur = {r:Math.log(Math.sqrt(drRnorm(C.S, C.x))) / Math.LN10, g:Math.log(Math.max(C.rough, 1e-30)) / Math.LN10};
-  var pts = C.lc.concat([cur]);
-  pts.forEach(function(p){
-    if(p.r < lo) lo = p.r; if(p.r > hi) hi = p.r;
-    if(p.g < glo) glo = p.g; if(p.g > ghi) ghi = p.g;
-  });
-  var mx = (hi - lo) * 0.12 + 1e-3, my = (ghi - glo) * 0.12 + 1e-3;
-  var f = fr(X0, X1, Y0, Y1, lo - mx, hi + mx, glo - my, ghi + my);
+  /* fixed, so that the whole L shifts when the noise changes rather
+     than being re-framed to look the same every time            */
+  var lo = -2, hi = 1, glo = -2, ghi = 3, mx = 0, my = 0;
+  var f = fr(X0, X1, Y0, Y1, lo, hi, glo, ghi);
+  function cx2(v){ return f.px(clamp(v, lo, hi)); }
+  function cy2(v){ return f.py(clamp(v, glo, ghi)); }
   var s = rc(X0, Y0, X1 - X0, Y1 - Y0, "var(--surface-2)", 0.5, 4);
-  var sx = nice((hi - lo) / 4), sy = nice((ghi - glo) / 4);
+  var sx = 1, sy = 1;
   for(g = Math.ceil((lo - mx) / sx) * sx; g <= hi + mx; g += sx){
     s += ln(f.px(g), Y0, f.px(g), Y1, "var(--line)", 1, "2 3", 0.75);
     s += tx(f.px(g), Y1 + 14, g.toFixed(1), "var(--muted)", 9.5, "middle");
@@ -3124,13 +3395,13 @@ function drLDraw(){
   s += yName(X0 - 46, Y0, Y1, "log₁₀ ‖D·γ‖   roughness");
   var d = "";
   C.lc.forEach(function(p, i2){
-    d += (i2 ? "L" : "M") + f.px(p.r).toFixed(1) + " " + f.py(p.g).toFixed(1) + " ";
+    d += (i2 ? "L" : "M") + cx2(p.r).toFixed(1) + " " + cy2(p.g).toFixed(1) + " ";
   });
   s += pth(d, "var(--line-2)", 2);
   /* the corner and the slider's own point are placed first, so that a
      decade label which would land on either is simply dropped   */
   var cn = C.lc[C.corner];
-  var cX = f.px(cn.r), cY = f.py(cn.g), uX = f.px(cur.r), uY = f.py(cur.g);
+  var cX = cx2(cn.r), cY = cy2(cn.g), uX = cx2(cur.r), uY = cy2(cur.g);
   var near = Math.abs(cX - uX) < 46 && Math.abs(cY - uY) < 30;
   var cLY = clamp(cY - 14, Y0 + 12, Y1 - 34);
   var uLY = clamp(uY + (near ? 32 : 19), cLY + 17, Y1 - 6);
@@ -3143,7 +3414,7 @@ function drLDraw(){
   var uLX = uA === "start" ? X0 + 4 : uA === "end" ? X1 - 4 : uX;
   var lastX = -99, lastY = -99;
   C.lc.forEach(function(p, i2){
-    var X = f.px(p.r), Y = f.py(p.g);
+    var X = cx2(p.r), Y = cy2(p.g);
     s += cir(X, Y, 2.6, "var(--ink-2)", 0.75);
     if(i2 % 4) return;
     var hit = (Math.abs(X - cX) < 86 && Math.abs(Y + 3 - cLY) < 14)
@@ -3178,7 +3449,8 @@ function drReDraw(){
     if(Math.abs(dr[i]) > top) top = Math.abs(dr[i]);
     if(Math.abs(di[i]) > top) top = Math.abs(di[i]);
   }
-  var YR = nice(top * 1.15), s = "", H = 108, GAP = 20, Y = 40;
+  /* fixed at 15 %, so the noise slider visibly grows the scatter   */
+  var YR = 15, s = "", H = 108, GAP = 20, Y = 40;
   [["Δ in Z′", dr], ["Δ in Z″", di]].forEach(function(q, k){
     var p = stk(X0, X1, Y, Y + H, FLO, FHI, -YR, YR, q[0],
                 k ? "the imaginary part" : "the real part",
@@ -3428,6 +3700,15 @@ bind("drL",  function(v){ DR.lLam = v; later("dr", drDraw); });
   });
 });
 
+el("ozPlay").addEventListener("click", function(){
+  if(CLK.on){ clkStop(); } else { clkStart(); }
+});
+el("ozSweep").addEventListener("click", function(){
+  if(SWP.on){ swpStop(); } else { swpStart(); }
+});
+/* moving the frequency slider by hand means you have taken over */
+el("ozF").addEventListener("input", function(){ if(SWP.on) swpStop(); });
+
 /* ---- a panel is not drawn until it is first looked at ---- */
 var PANEL_SHOW = {}, SHOWN = {};
 [].slice.call(document.querySelectorAll(".tab")).forEach(function(t){
@@ -3441,6 +3722,13 @@ PANEL_SHOW["p-read"] = function(){ later("rd", rdDraw); later("cp", cpDraw); };
 PANEL_SHOW["p-drt"] = function(){ later("dr", drDraw); };
 
 ozDraw();
+el("ozSweep").innerHTML = "\u25b6 Sweep f";
+if(CLK.on){ el("ozPlay").innerHTML = "\u23f8 Pause"; kick(); }
+else { el("ozPlay").innerHTML = "\u25b6 Play"; }
+/* the clock is only worth running while its panel is on screen */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && (CLK.on || SWP.on)) kick();
+});
 
 
 /* ================= CONCEPT CHECK QUESTIONS ============================ */
