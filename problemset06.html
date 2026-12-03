@@ -617,7 +617,8 @@ function pGITT(r){
   return {
     kind:"calc", lec:"Lecture 17", topic:"GITT pulse → the diffusion coefficient",
     unit:"cm² s⁻¹", answer:D, abstol:D * 0.10,
-    stem:"One GITT pulse on a powder electrode of <b>" + Lum + " µm</b> particles. The current is "
+    stem:"One GITT pulse on a powder electrode of spherical particles, <b>radius " + Lum
+        + " µm</b>. The current is "
         + "on for <b>τ = " + tau + " s</b> and then off, and the cell is left until it stops "
         + "moving. Potentials are drawn relative to the rest value before the pulse.<br>"
         + SVG(520, 272, g, "Potential against time through one pulse and the rest after it: a flat "
@@ -641,7 +642,8 @@ function pGITT(r){
         + "whole experiment</b> &mdash; change the current and both heights move by the same "
         + "factor, so D does not move. What <i>does</i> break it is τ: this pulse drives lithium "
         + "<code>√(Dτ) = " + sig(Math.sqrt(D * tau) * 1e4, 2) + " µm</code> into a particle of "
-        + Lum + " µm, which is " + (100 * Math.sqrt(D * tau) / L).toFixed(0) + " % of the radius. "
+        + "radius " + Lum + " µm, which is " + (100 * Math.sqrt(D * tau) / L).toFixed(0)
+        + " % of the way to the centre. "
         + "Once that approaches 100 % the profile is no longer semi-infinite and the answer is "
         + "simply wrong."
     ]
@@ -1164,8 +1166,8 @@ function FIG_FIT(){
 
 var CONCEPTS = {
 "Lecture 17": [
- {q:"The same cell, driven two ways, with time measured in units of 1/p so the two can be compared at all. The fixed-current run is at i/i° = 0.30.<br>" + FIG_CLOCK() + "What does this say about reaching <b>99.9 % conversion</b>?",
-  o:["Only the fixed-potential run can reach it; at fixed current the conversion stops at 1 − i/i° whatever you do",
+ {q:"The same cell, driven two ways, with time measured in units of 1/p so the two can be compared at all. The fixed-current run is drawn at i/i° = 0.30, but <b>you are free to choose the applied current</b>.<br>" + FIG_CLOCK() + "What does this say about reaching <b>99.9 % conversion</b>?",
+  o:["Only fixed-potential electrolysis can reach it; fixed-current electrolysis cannot, <b>even if the current is reduced</b>",
      "Both can reach it, but the fixed-current run needs about 999/p against 6.9/p — roughly 145 times longer",
      "The fixed-current run reaches it sooner, because it delivers charge at a constant rate",
      "Neither can reach it: 99.9 % is not attainable by bulk electrolysis"],
@@ -1199,11 +1201,15 @@ var CONCEPTS = {
 
  {q:"Two electrodes fitted with a constant-phase element return the <b>same Q = 2 × 10⁻⁴</b> and the same resistance, but n = 1.00 and n = 0.75. A paper quotes both as “a capacitance of 200 µF”.<br>" + FIG_CPE2() + "What is wrong with that?",
   o:["Nothing — Q is the capacitance by definition, and n only describes the shape",
-     "Only the n = 0.75 electrode needs converting; at n = 1.00 the arc is a true semicircle so Q is correct",
+     "Only the n = 0.75 electrode needs converting; at n = 1.00 the arc is a true semicircle, so once it is converted <b>the two capacitances can be compared as they stand</b>",
      "[Q] = F s<sup>n−1</sup>, so Q is a capacitance only at n = 1; the n = 0.75 electrode needs C<sub>eff</sub> = (Q R<sup>1−n</sup>)<sup>1/n</sup>, and the two numbers are not comparable as they stand",
      "Both are wrong, because a CPE has no capacitance at all and the fit should be rejected"],
   a:2,
-  why:"<code>Z = 1/[Q(jω)<sup>n</sup>]</code>, so the unit of Q is <b>F s<sup>n&minus;1</sup></b> and it changes with n. At n = 1 that is the farad and the quote is fair; at n = 0.75 it is F s<sup>&minus;0.25</sup>, which is not a capacitance of anything. The conversion for a CPE in parallel with a resistance is Hsu&ndash;Mansfeld, <code>C<sub>eff</sub> = (Q R<sup>1&minus;n</sup>)<sup>1/n</sup></code> (Brug's form, <code>Q<sup>1/n</sup>(1/R<sub>s</sub> + 1/R<sub>ct</sub>)<sup>(n&minus;1)/n</sup></code>, is used when the spread is across the surface). <b>Check the conversion by its units:</b> Q in F s<sup>n&minus;1</sup> and R in Ω = s/F give (F s<sup>n&minus;1</sup> · s<sup>1&minus;n</sup>F<sup>n&minus;1</sup>)<sup>1/n</sup> = F. If the answer does not come out in farads, it is the wrong conversion. <b>And always print Q with its n</b>: a Q on its own cannot be compared with anything."},
+  why:"<code>Z = 1/[Q(jω)<sup>n</sup>]</code>, so the unit of Q is <b>F s<sup>n&minus;1</sup></b> and it changes with n. At n = 1 that is the farad and the quote is fair; at n = 0.75 it is F s<sup>&minus;0.25</sup>, which is not a capacitance of anything. The conversion for a CPE in parallel with a resistance is Hsu&ndash;Mansfeld, <code>C<sub>eff</sub> = (Q R<sup>1&minus;n</sup>)<sup>1/n</sup></code> (Brug's form, <code>Q<sup>1/n</sup>(1/R<sub>s</sub> + 1/R<sub>ct</sub>)<sup>(n&minus;1)/n</sup></code>, is used when the spread is across the surface). <b>Check the conversion by its units:</b> Q in F s<sup>n&minus;1</sup> and R in Ω = s/F give (F s<sup>n&minus;1</sup> · s<sup>1&minus;n</sup>F<sup>n&minus;1</sup>)<sup>1/n</sup> = F. If the answer does not come out in farads, it is the wrong conversion. <b>And always print Q with its n</b>: a Q on its own cannot be compared with anything. "
+    + "Put the numbers in and the point is sharper still: with R = 200 &Omega;, the n = 0.75 "
+    + "electrode has <code>C<sub>eff</sub> = (2×10<sup>−4</sup> × 200<sup>0.25</sup>)"
+    + "<sup>1/0.75</sup> = <b>68 µF</b></code>, barely a third of the 200 µF quoted for it, "
+    + "while the n = 1.00 electrode really is 200 µF. The two were never the same measurement."},
 
  {q:"A spectrum from a polished 1 cm² metal disk, and the parameters a fitting program returned for it.<br>" + FIG_FIT() + "What should you do with that result?",
   o:["Accept it: the fit passes through the data, which is the test that matters",

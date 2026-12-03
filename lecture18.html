@@ -219,7 +219,6 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
 .notes2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
 .notes2>p{margin:0}
 @media(max-width:760px){.notes2{grid-template-columns:1fr}}
-</style><style>
 .wrap{max-width:1480px}
 /* a bench row: one narrow column of controls, the pictures beside it */
 .bench{display:grid;grid-template-columns:minmax(252px,316px) minmax(0,1fr);gap:16px;align-items:start}
@@ -328,12 +327,12 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true"  aria-controls="p-one"  id="t-one">One frequency at a time</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-cir"  id="t-cir">Which circuit, which picture</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-read" id="t-read">Reading the plot &middot; and the CPE</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-drt"  id="t-drt">Peaks instead of arcs</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-more" id="t-more">Where to read next</button>
-    <button class="tab" role="tab" aria-selected="false" aria-controls="p-quiz1" id="t-quiz1">Concept Check</button>
+    <button class="tab" type="button" role="tab" aria-selected="true"  aria-controls="p-one"  id="t-one">One frequency at a time</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-cir"  id="t-cir">Which circuit, which picture</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-read" id="t-read">Reading the plot &middot; and the CPE</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-drt"  id="t-drt">Peaks instead of arcs</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-more" id="t-more">Where to read next</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-quiz1" id="t-quiz1">Concept Check</button>
   </div>
 
   <!-- ================= 1 · ONE FREQUENCY AT A TIME ================= -->
@@ -794,9 +793,11 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
             conversion</small>
         </div>
         <p class="hint" style="margin:0"><b>n is a result, not a fitting nuisance.</b> n = 1 is a
-          true capacitor; <b>n &asymp; 0.9</b> is the ordinary double layer; <b>n = 0.5 is the
-          Warburg element exactly</b>, which is why the range has to be written
-          <code>0.5 &le; n &le; 1</code> and not <code>0.5 &lt; n &le; 1</code>. A low n means
+          true capacitor; <b>n &asymp; 0.9</b> is the ordinary double layer; and <b>at n = 0.5
+          the element is a Warburg impedance exactly</b>, which is why the range has to be written
+          <code>0.5 &le; n &le; 1</code> and not <code>0.5 &lt; n &le; 1</code>. That last one is a
+          statement about the <b>element</b>, not about any circuit it is put in: a CPE at n = 0.5
+          <i>in parallel with R</i> is still a closed arc, not a 45&deg; line. A low n means
           roughness, porosity, a non-uniform current distribution, or a film with a gradient in it
           &mdash; anything that gives the surface a <b>spread of time constants</b> rather than one.
           So an n that falls from 0.95 to 0.75 over a cycling experiment is reporting that the
@@ -829,7 +830,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
             <div class="btnrow">
               <button class="ghost" id="cpP1" type="button">an ideal capacitor, n = 1</button>
               <button class="ghost" id="cpP2" type="button">the ordinary double layer, n = 0.9</button>
-              <button class="ghost" id="cpP3" type="button">n = 0.5: this is a Warburg element</button>
+              <button class="ghost" id="cpP3" type="button">n = 0.5: the element alone is a Warburg</button>
             </div>
           </div>
         </div>
@@ -857,14 +858,20 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
               would give &middot; axes in units of R</span></div>
           <div class="card-b stack" style="gap:12px">
             <svg id="cpPlot" viewBox="0 0 520 470" style="width:100%;height:auto" role="img"
-                 aria-label="A depressed circular arc in the complex plane whose centre lies below the real axis, drawn against the dashed true semicircle of the same diameter. The angle at which the arc meets the real axis is marked, and it closes as the exponent falls."></svg>
+                 aria-label="A depressed circular arc in the complex plane whose centre lies below the real axis, drawn against the dashed true semicircle of the same diameter and against a dotted straight ray out of the origin that is the constant phase element on its own. The arc leaves the origin along that ray and then bends away and closes on the real axis, because the parallel resistance shorts the element out at low frequency. The angle at which the arc meets the real axis is marked, and it closes as the exponent falls."></svg>
             <p class="hint" style="margin:0"><b>The arc still has diameter R</b> &mdash; a CPE does
               not change the resistance, only the shape of the path between the two intercepts. What
               it changes is the <b>angle of approach</b>: the arc meets the real axis at
               n&times;90&deg; instead of 90&deg;, so its centre is pushed below the axis by
-              (1&minus;n)&times;90&deg;. Pull n down to 0.5 and the arc meets the axis at 45&deg;
-              &mdash; at which point it has become the Warburg element, and you have the
-              demonstration that the two are the same algebra with a different exponent.</p>
+              (1&minus;n)&times;90&deg;. The dotted ray is the <b class="ww">element on its
+              own</b>, which is always a straight line out of the origin at n&times;90&deg;; the arc
+              leaves the origin <b>along</b> it and then bends away as R takes over.
+              <b>Pull n down to 0.5 and the ray becomes a Warburg impedance exactly</b>
+              &mdash; &sigma;(1&minus;j)/&radic;&omega; with &sigma; = 1/(Q&radic;2). But
+              <b>the arc does not</b>: R still shorts the element at low frequency, so the locus
+              closes on the real axis at R instead of running off at 45&deg; for ever. The
+              45&deg; <i>tail</i> of a real cell comes from a Warburg in <b>series</b> with
+              R<sub>ct</sub>, which is the second tab&rsquo;s circuit, not this one.</p>
           </div>
         </div>
 
@@ -876,8 +883,8 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
                  aria-label="Two panels against a shared logarithmic frequency axis. Above, the phase angle of the constant phase element alone, which is a horizontal line at n times ninety degrees at every frequency. Below, the phase of the same element in parallel with a resistance, which rises from zero to a hump and falls back."></svg>
             <p class="hint" style="margin:0"><b class="cc">Alone, the phase is flat</b> &mdash;
               &minus;n&times;90&deg; at every frequency, whatever Q is. That is the name: a capacitor
-              is the n = 1 case of it, flat at &minus;90&deg;, and the Warburg element is the n = 0.5
-              case, flat at &minus;45&deg;. On log|Z| against log f the slope is <b>&minus;n</b>, so
+              is the n = 1 case of it, flat at &minus;90&deg;, and a Warburg impedance is the
+              n = 0.5 case, flat at &minus;45&deg; &mdash; <b>the element alone, in both cases</b>. On log|Z| against log f the slope is <b>&minus;n</b>, so
               a straight stretch at slope &minus;0.9 is not a capacitor you fitted badly, it is a
               CPE. Put a resistance in parallel and the phase becomes a hump, and the height of that
               hump &mdash; not its position &mdash; is what carries n.</p>
@@ -1450,7 +1457,8 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:v
     else &middot; the frequency window is the instrument window of the lecture, 1 mHz to 100 kHz
     &middot; C<sub>dl</sub> is taken as 20 &micro;F per real cm&sup2; wherever a real area is needed
     &middot; the depressed arc is exact: R in parallel with a CPE is a circular arc whose centre lies
-    (R/2)cot(n&pi;/2) below the real axis<br>
+    (R/2)cot(n&pi;/2) below the real axis, and it stays an arc at every n &mdash; only the element
+    on its own becomes a Warburg impedance at n = 0.5<br>
     &middot; the DRT tab inverts a <i>synthetic</i> spectrum, 8 points a decade, on one
     &tau; = 1/&omega; per measured frequency, with a piecewise-constant basis, modulus weighting,
     a second-difference penalty and a non-negativity constraint &mdash; the real tools use
@@ -1500,17 +1508,6 @@ function pillSet(id, val){
   [].slice.call(document.querySelectorAll("#" + id + " button.pill")).forEach(function(o){
     o.setAttribute("aria-pressed", o.getAttribute("data-s") === val ? "true" : "false");
   });
-}
-
-/* ---- one requestAnimationFrame loop; a picture only ticks while shown -- */
-var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var ANIM = [], animLast = 0;
-function animLoop(ts){
-  if(ts - animLast > 32){
-    animLast = ts;
-    ANIM.forEach(function(a){ if(!document.getElementById(a.panel).hidden) a.tick(ts); });
-  }
-  window.requestAnimationFrame(animLoop);
 }
 
 /* x as "1.84 × 10<sup>7</sup>", and the same with a tspan for inside an SVG */
@@ -1586,15 +1583,6 @@ function cir(x, y, r, col, op){
        + '" fill="' + col + '"' + (op !== undefined ? ' opacity="' + op + '"' : "") + '/>';
 }
 /* a two-headed measure, used for every "this much" on the page */
-function arrowV(x, y1, y2, col, lab, side){
-  var s = ln(x, y1, x, y2, col, 1.6);
-  var d = y2 > y1 ? 1 : -1;
-  s += '<polygon points="' + x + ',' + y2 + ' ' + (x - 3) + ',' + (y2 - 4 * d) + ' ' + (x + 3) + ',' + (y2 - 4 * d) + '" fill="' + col + '"/>';
-  s += '<polygon points="' + x + ',' + y1 + ' ' + (x - 3) + ',' + (y1 + 4 * d) + ' ' + (x + 3) + ',' + (y1 + 4 * d) + '" fill="' + col + '"/>';
-  if(lab) s += tx(x + (side === "l" ? -6 : 6), (y1 + y2) / 2 + 3.5, lab, col, 10, side === "l" ? "end" : "start", 600);
-  return s;
-}
-
 
 /* the shared fmtA stops at nanoamps; a microcoulomb integral does not */
 function fmtI(i){
@@ -1650,7 +1638,7 @@ function fr(X0, X1, Y0, Y1, xlo, xhi, ylo, yhi){
 }
 /* both axes in decades: the only honest way to show a current that runs
    from microamps to picoamps over six orders of magnitude of time      */
-function lg(t){ return Math.log(t) / Math.LN10; }      var PEND = {};
+var PEND = {};
 function later(key, fn){
   if(PEND[key]) return;
   PEND[key] = true;
@@ -2543,6 +2531,16 @@ function cpPlotDraw(){
   s += pthd(d1, "var(--line-2)", 1.6);
   s += tx(X0 + 8, Y0 + 16, "dashed: n = 1, the true semicircle",
           "var(--line-2)", 10, null, 600);
+  /* the element on its own: always a straight ray out of the origin at
+     n x 90 degrees, and the arc is tangent to it there. Drawn because
+     "n = 0.5 is a Warburg" is true of this line and false of the arc. */
+  var th = CP.n * Math.PI / 2, tc = Math.cos(th), ts = Math.sin(th);
+  var tmx = Math.min(ts > 1e-6 ? 0.72 / ts : 1e9, tc > 1e-6 ? 1.30 / tc : 1e9);
+  s += ln(f.px(0), f.py(0), f.px(tmx * tc), f.py(tmx * ts),
+          "var(--ion-k)", 1.5, "2 4", 0.95);
+  var rayTxt = CP.n > 0.9995 ? "the CPE alone: straight up, a capacitor"
+             : Math.abs(CP.n - 0.5) < 5e-4 ? "the CPE alone: a Warburg, 45\u00b0 for ever"
+             : "the CPE alone: a ray at n\u00d790\u00b0";
   /* the arc itself */
   s += pth(locus(f, cpZn, 1800), "var(--ox)", 2.6);
   /* its centre, below the axis, and the two radii that define it */
@@ -2570,9 +2568,22 @@ function cpPlotDraw(){
           "var(--red-)", 10.5, "end", 700);
   /* the apex */
   var za = cpZn(cpWmax() / (2 * Math.PI));
+  var apX = f.px(za.r), apY = f.py(-za.i) - 11;
   s += cir(f.px(za.r), f.py(-za.i), 4.8, "var(--red-)");
-  s += tx(f.px(za.r), f.py(-za.i) - 11, fTick(cpWmax() / (2 * Math.PI)),
-          "var(--red-)", 10, "middle", 700);
+  s += tx(apX, apY, fTick(cpWmax() / (2 * Math.PI)), "var(--red-)", 10, "middle", 700);
+  /* and now the ray's label, in the first place along the ray that
+     clears the apex label above and the two legend rows at the top */
+  var rw = rayTxt.length * 5.1, k2, lx, ly, placed = false;
+  for(k2 = 0; k2 < 4 && !placed; k2++){
+    var fr2 = [0.70, 0.88, 0.50, 0.36][k2];
+    lx = f.px(fr2 * tmx * tc) + 7;
+    ly = f.py(fr2 * tmx * ts);
+    if(ly < Y0 + 30) continue;                    /* the legend rows   */
+    if(lx + rw > X1 - 4) continue;                /* out of the frame  */
+    if(Math.abs(ly - apY) < 13 && lx < apX + 34 && lx + rw > apX - 34) continue;
+    placed = true;
+  }
+  if(placed) s += tx(lx, ly, rayTxt, "var(--ion-k)", 9.5, "start", 600);
   el("cpPlot").innerHTML = s;
 }
 
@@ -2589,7 +2600,7 @@ function cpPhaseDraw(){
   s += ln(66, A.f.py(90), 502, A.f.py(90), "var(--line-2)", 1.3, "4 4", 0.9);
   s += tx(70, A.f.py(90) + 12, "90°, a true capacitor", "var(--line-2)", 9.5, null, 600);
   s += ln(66, A.f.py(45), 502, A.f.py(45), "var(--ion-k)", 1.3, "4 4", 0.9);
-  s += tx(70, A.f.py(45) - 6, "45°, the Warburg element", "var(--ion-k)", 9.5, null, 600);
+  s += tx(70, A.f.py(45) - 6, "45°, a Warburg impedance", "var(--ion-k)", 9.5, null, 600);
   for(i = 0; i <= 600; i++){
     var x = FLO + (FHI - FLO) * i / 600, z = cpZ(Math.pow(10, x));
     e += (i ? "L" : "M") + B.f.px(x).toFixed(1) + " "
@@ -2631,10 +2642,16 @@ function cpDraw(){
       + "n on this slider breaks that identity.";
   }else if(Math.abs(n - 0.5) < 5e-4){
     v.className = "verdict mixv";
-    v.innerHTML = "<b>n = 0.5 is the Warburg element.</b> The arc meets the axis at 45° and "
-      + "the phase is flat at −45° — which is semi-infinite diffusion, written as a "
-      + "circuit element. So the lecture’s range has to include this end: "
-      + "<code>0.5 ≤ n ≤ 1</code>.";
+    v.innerHTML = "<b>At n = 0.5 the element alone is a Warburg.</b> Z<sub>CPE</sub> = "
+      + "(1−j)/(Q√(2ω)), which is σ(1−j)/√ω with σ = 1/(Q√2) = "
+      + sciH(1 / (cpQ() * Math.SQRT2), 3) + " Ω s<sup>−1/2</sup> "
+      + "— semi-infinite diffusion, written as a circuit element. <b>The circuit in the "
+      + "figure is not a Warburg, though.</b> R sits across it, so the locus is still a closed "
+      + "arc: it leaves the origin along that 45° ray, then R shorts the element out and it "
+      + "returns to the axis at " + fmtR(cpR()) + ". A Warburg <i>tail</i> comes from an element "
+      + "in <b>series</b> with R<sub>ct</sub> inside the parallel block — the second tab’s "
+      + "circuit, not this one. So <code>0.5 ≤ n ≤ 1</code> is right, but n = 0.5 "
+      + "describes the element, not the spectrum.";
   }else{
     v.className = "verdict " + (Math.abs(err) < 15 ? "flat" : "stop");
     v.innerHTML = "Q = " + qUnit(Q) + "<sup>" + (n - 1).toFixed(3)
@@ -3556,7 +3573,7 @@ function makeQuiz(n, QZ, label, STORE){
     return '<div class="card q"><div class="card-b">'
       +'<p class="stem"><b style="font-family:IBM Plex Mono,monospace;color:var(--muted);font-size:12px">Q'+(i+1)+'</b>  '+item.q+'</p>'
       +'<div class="opts" data-q="'+i+'">'+item.o.map(function(o,j){
-          return '<button class="opt" data-i="'+j+'"><span class="ltr">'+LETTERS[j]+'</span><span>'+o+'</span></button>';
+          return '<button class="opt" type="button" data-i="'+j+'"><span class="ltr">'+LETTERS[j]+'</span><span>'+o+'</span></button>';
         }).join("")+'</div><p class="why" hidden></p></div></div>';
   }).join("");
 
